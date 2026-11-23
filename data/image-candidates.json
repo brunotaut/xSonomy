@@ -20,6 +20,26 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Area-I_Altius-600.jpg/500px-Area-I_Altius-600.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
+    "name": "Ascalon",
+    "company": "",
+    "article": "Battle of Ascalon",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/1099_Ascalon.jpg/1280px-1099_Ascalon.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "Public domain",
+    "author": "Victory Schnetz",
+    "source": "https://commons.wikimedia.org/wiki/File:1099_Ascalon.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/1099_Ascalon.jpg/500px-1099_Ascalon.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "Atropus",
+    "company": "",
+    "article": "Atropus",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Cleftbelly_trevally_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "licence": "CC BY-SA 3.0",
+    "author": "Kare Kare",
+    "source": "https://commons.wikimedia.org/wiki/File:Cleftbelly_trevally_2.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Cleftbelly_trevally_2.jpg/500px-Cleftbelly_trevally_2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
     "name": "Avata",
     "company": "DJI",
     "article": "DJI Avata",
@@ -40,6 +60,26 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/They%27re_Like_A_Family_On_Set%21_-_The_Summer_I_Turned_Pretty_Bloopers.webm/500px--They%27re_Like_A_Family_On_Set%21_-_The_Summer_I_Turned_Pretty_Bloopers.webm.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo"
   },
   {
+    "name": "BOMBARD",
+    "company": "",
+    "article": "Alain Bombard",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Alain_Bombard_1981.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "licence": "CC BY-SA 2.0",
+    "author": "Philippe Roos from Strasbourg",
+    "source": "https://commons.wikimedia.org/wiki/File:Alain_Bombard_1981.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Alain_Bombard_1981.jpg/500px-Alain_Bombard_1981.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "CH-7",
+    "company": "",
+    "article": "Heli-Sport CH-7",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/CH7_Kompress_Charlie._Entrenamiento_s%C3%A1bado._Festival_Aereo_Internacional_De_Gij%C3%B3n._2022._%28cropped%29.jpg/1280px-CH7_Kompress_Charlie._Entrenamiento_s%C3%A1bado._Festival_Aereo_Internacional_De_Gij%C3%B3n._2022._%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC BY 2.0",
+    "author": "David Álvarez López",
+    "source": "https://commons.wikimedia.org/wiki/File:CH7_Kompress_Charlie._Entrenamiento_s%C3%A1bado._Festival_Aereo_Internacional_De_Gij%C3%B3n._2022._(cropped).jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/CH7_Kompress_Charlie._Entrenamiento_s%C3%A1bado._Festival_Aereo_Internacional_De_Gij%C3%B3n._2022._%28cropped%29.jpg/500px-CH7_Kompress_Charlie._Entrenamiento_s%C3%A1bado._Festival_Aereo_Internacional_De_Gij%C3%B3n._2022._%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
     "name": "CS-80",
     "company": "",
     "article": "Yamaha CS-80",
@@ -50,14 +90,24 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Yamaha_CS-80_%281977%29_8-voices_dual-layered_analog_polyphonic_synthesizer%2C_with_22_preset_sounds_%26_6_user_patches_-_VINTAGE_SYNTH_%40_YAMAHA_BOOTH_-_2015_NAMM_Show.jpg/500px-thumbnail.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
+    "name": "Da Vinci",
+    "company": "",
+    "article": "Leonardo da Vinci",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Francesco_Melzi_-_Portrait_of_Leonardo_%28colour_correction%29.png/1280px-Francesco_Melzi_-_Portrait_of_Leonardo_%28colour_correction%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "Public domain",
+    "author": "Attributed to Francesco Melzi",
+    "source": "https://commons.wikimedia.org/wiki/File:Francesco_Melzi_-_Portrait_of_Leonardo_(colour_correction).png",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Francesco_Melzi_-_Portrait_of_Leonardo_%28colour_correction%29.png/500px-Francesco_Melzi_-_Portrait_of_Leonardo_%28colour_correction%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
     "name": "DELİ",
     "company": "",
-    "article": "Delicatessen",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Rome_Italian_deli.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "licence": "CC BY-SA 3.0",
-    "author": null,
-    "source": "https://commons.wikimedia.org/wiki/File:Rome_Italian_deli.jpg",
-    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Rome_Italian_deli.jpg/500px-Rome_Italian_deli.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "article": "2nd Avenue Deli",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Second_Avenue_Deli.jpg/1280px-Second_Avenue_Deli.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC BY 2.0",
+    "author": "Librarygroover",
+    "source": "https://commons.wikimedia.org/wiki/File:Second_Avenue_Deli.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Second_Avenue_Deli.jpg/500px-Second_Avenue_Deli.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
     "name": "DJI Osmo",
@@ -70,6 +120,16 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/DJI_OSMO_white_background.jpg/500px-DJI_OSMO_white_background.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
+    "name": "Dovbush",
+    "company": "",
+    "article": "Oleksa Dovbush",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Dovbush1700.jpeg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "licence": "Public domain",
+    "author": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File:Dovbush1700.jpeg",
+    "preview": "https://upload.wikimedia.org/wikipedia/commons/9/98/Dovbush1700.jpeg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+  },
+  {
     "name": "FANG",
     "company": "Red Cat Holdings",
     "article": "Fang Chih",
@@ -78,6 +138,16 @@
     "author": "MargaritaPoppa",
     "source": "https://commons.wikimedia.org/wiki/File:Monument_to_Fang_Chih_in_Onna,_Okinawa.jpg",
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Monument_to_Fang_Chih_in_Onna%2C_Okinawa.jpg/500px-Monument_to_Fang_Chih_in_Onna%2C_Okinawa.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "Geran",
+    "company": "",
+    "article": "Geran-5",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Geran-5_launch_-_9_May_2026.png/1280px-Geran-5_launch_-_9_May_2026.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC BY 4.0",
+    "author": "Office of the President of Russia",
+    "source": "https://commons.wikimedia.org/wiki/File:Geran-5_launch_-_9_May_2026.png",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Geran-5_launch_-_9_May_2026.png/500px-Geran-5_launch_-_9_May_2026.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
     "name": "GHOST",
@@ -152,12 +222,12 @@
   {
     "name": "Kurier",
     "company": "",
-    "article": "Kurier Wileński",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Kurier_Wile%C5%84ski_logo-en.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "article": "Berliner Kurier",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Berliner_Kurier_Logo_2020.svg/1280px-Berliner_Kurier_Logo_2020.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "licence": "Public domain",
-    "author": null,
-    "source": "https://commons.wikimedia.org/wiki/File:Kurier_Wile%C5%84ski_logo-en.png",
-    "preview": "https://upload.wikimedia.org/wikipedia/commons/1/17/Kurier_Wile%C5%84ski_logo-en.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    "author": "Berliner Verlag GmbH",
+    "source": "https://commons.wikimedia.org/wiki/File:Berliner_Kurier_Logo_2020.svg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Berliner_Kurier_Logo_2020.svg/500px-Berliner_Kurier_Logo_2020.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
     "name": "Leleka",
@@ -178,6 +248,16 @@
     "author": "NDG",
     "source": "https://commons.wikimedia.org/wiki/File:DJI_Lito_X1_in_Store_2026-05-15-2.jpg",
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/DJI_Lito_X1_in_Store_2026-05-15-2.jpg/500px-DJI_Lito_X1_in_Store_2026-05-15-2.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "MAGURA",
+    "company": "",
+    "article": "Magura District",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Gorai_Bridge_34.jpg/1280px-Gorai_Bridge_34.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC0",
+    "author": "মোঃ সাকিবুল হাসান",
+    "source": "https://commons.wikimedia.org/wiki/File:Gorai_Bridge_34.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Gorai_Bridge_34.jpg/500px-Gorai_Bridge_34.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
     "name": "MOKh",
@@ -220,6 +300,16 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Grosser_Panda.JPG/500px-Grosser_Panda.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
+    "name": "Parrot AR.Drone",
+    "company": "",
+    "article": "Parrot AR.Drone",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Parrot_AR.Drone_2.0_-_indoor_hull.jpg/1280px-Parrot_AR.Drone_2.0_-_indoor_hull.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC BY-SA 3.0",
+    "author": "Nicolas Halftermeyer",
+    "source": "https://commons.wikimedia.org/wiki/File:Parrot_AR.Drone_2.0_-_indoor_hull.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Parrot_AR.Drone_2.0_-_indoor_hull.jpg/500px-Parrot_AR.Drone_2.0_-_indoor_hull.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
     "name": "Ring Drone",
     "company": "",
     "article": "Ring (company)",
@@ -228,6 +318,16 @@
     "author": "Ring",
     "source": "https://commons.wikimedia.org/wiki/File:Ring_logo.svg",
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Ring_logo.svg/500px-Ring_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "S-301",
+    "company": "",
+    "article": "U.S. Route 301",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/US_301.svg/1280px-US_301.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "Public domain",
+    "author": "Fredddie, originally SPUI",
+    "source": "https://commons.wikimedia.org/wiki/File:US_301.svg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/US_301.svg/500px-US_301.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
     "name": "SAMO",
@@ -320,6 +420,26 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/YFQ-48.png/500px-YFQ-48.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
+    "name": "TOGAN",
+    "company": "",
+    "article": "Zeki Velidi Togan",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/%D0%92%D0%B0%D0%BB%D0%B8%D0%B4%D0%B8.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "licence": "Public domain",
+    "author": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B0%D0%BB%D0%B8%D0%B4%D0%B8.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/%D0%92%D0%B0%D0%BB%D0%B8%D0%B4%D0%B8.jpg/500px-%D0%92%D0%B0%D0%BB%D0%B8%D0%B4%D0%B8.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "Ursa Major",
+    "company": "",
+    "article": "Ursa Major",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ursa_Major_IAU.svg/1280px-Ursa_Major_IAU.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC BY 3.0",
+    "author": "IAU and Sky &amp; Telescope magazine (Roger Sinnott &amp; Rick Fienberg)",
+    "source": "https://commons.wikimedia.org/wiki/File:Ursa_Major_IAU.svg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ursa_Major_IAU.svg/500px-Ursa_Major_IAU.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
     "name": "V25",
     "company": "",
     "article": "V25-class torpedo boat",
@@ -330,6 +450,16 @@
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/German_torpedo_boats_in_US_LOC_ggbain_31137.jpg/500px-German_torpedo_boats_in_US_LOC_ggbain_31137.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
+    "name": "Vendetta",
+    "company": "",
+    "article": "Vendetta knife",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Kniv%2C_Italien_ca_1800_-_Livrustkammaren_-_68975.tif/lossy-page1-1280px-Kniv%2C_Italien_ca_1800_-_Livrustkammaren_-_68975.tif.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "Public domain",
+    "author": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File:Kniv,_Italien_ca_1800_-_Livrustkammaren_-_68975.tif",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Kniv%2C_Italien_ca_1800_-_Livrustkammaren_-_68975.tif/lossy-page1-500px-Kniv%2C_Italien_ca_1800_-_Livrustkammaren_-_68975.tif.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
     "name": "Venus",
     "company": "",
     "article": "Venus",
@@ -338,6 +468,36 @@
     "author": "NASA/JPL-Caltech",
     "source": "https://commons.wikimedia.org/wiki/File:Venus_from_Mariner_10.jpg",
     "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Venus_from_Mariner_10.jpg/500px-Venus_from_Mariner_10.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "Vilamoura",
+    "company": "",
+    "article": "Vilamoura",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Dom-Pedro-Marina-Vilamoura-Algarve-Portugal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "licence": "CC BY-SA 3.0",
+    "author": "Dom Pedro Hotels &amp; Golf Collection",
+    "source": "https://commons.wikimedia.org/wiki/File:Dom-Pedro-Marina-Vilamoura-Algarve-Portugal.jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Dom-Pedro-Marina-Vilamoura-Algarve-Portugal.jpg/500px-Dom-Pedro-Marina-Vilamoura-Algarve-Portugal.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "VIRTUS",
+    "company": "",
+    "article": "Virtus Bologna",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Virtus_Bologna_2027.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "licence": "Public domain",
+    "author": "Virtus Pallacanestro Bologna",
+    "source": "https://commons.wikimedia.org/wiki/File:Virtus_Bologna_2027.png",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Virtus_Bologna_2027.png/500px-Virtus_Bologna_2027.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  {
+    "name": "Volocopter 2X",
+    "company": "",
+    "article": "Volocopter 2X",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Volocopter%2CIAA_2017%2C_Frankfurt_%281Y7A1911%29.jpg/1280px-Volocopter%2CIAA_2017%2C_Frankfurt_%281Y7A1911%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "licence": "CC BY-SA 4.0",
+    "author": "Matti Blume",
+    "source": "https://commons.wikimedia.org/wiki/File:Volocopter,IAA_2017,_Frankfurt_(1Y7A1911).jpg",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Volocopter%2CIAA_2017%2C_Frankfurt_%281Y7A1911%29.jpg/500px-Volocopter%2CIAA_2017%2C_Frankfurt_%281Y7A1911%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   {
     "name": "X25",
