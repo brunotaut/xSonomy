@@ -50,6 +50,16 @@ test('whole static generator emits the gated landscape, analytics and sitemap fr
     assert.ok(!html.includes('<!--LANDSCAPE_ANALYTICS-->'));
     assert.match(html,/\/assets\/atlas\/atlas-[a-f0-9]{12}\.js/);
     assert.match(html,/mapDensityDefs/);
+    assert.match(html,/id="total">3<\/strong>/);
+    assert.match(insightsHtml,/id="inCountries">1<\/strong>/);
+    const sitemap=await readFile(join(root,'public/sitemap.xml'),'utf8');
+    assert.doesNotMatch(sitemap,/<lastmod>/);
+    const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url);
+    assert.equal(urls.length,new Set(urls).size);
+    const home=await readFile(join(root,'public/index.html'),'utf8');
+    const hub=await readFile(join(root,'public/uav/index.html'),'utf8');
+    assert.match(home,/"@type":"WebSite","@id":"https:\/\/xsonomy.com\/#website"/);
+    assert.match(hub,/"@type":"CollectionPage"/);
     assert.match(await readFile(join(root,'public/sitemap.xml'),'utf8'),/https:\/\/xsonomy.com\/landscape\//);
     const eventData=JSON.parse(await readFile(join(root,'public/data/landscape-events.json'),'utf8'));
     assert.equal(eventData.horizon,'open_ended');

@@ -65,6 +65,24 @@ const isResearchOrg = (c) => RESEARCH_TYPES.has(c.company_type);
 // ---- utils (inlined from generate.mjs) ----
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clip = (s, n = 155) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t; };
+const structuredData = (data) =>
+  `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c")}</script>`;
+
+function collectionData(path, name, description) {
+  return structuredData({
+    "@type": "CollectionPage", name, description, url: SITE + path,
+    isPartOf: { "@id": SITE + "/#website" },
+  });
+}
+
+function breadcrumbs(items) {
+  return structuredData({
+    "@type": "BreadcrumbList",
+    itemListElement: [["Home", "/"], ...items].map(([name, path], index) => ({
+      "@type": "ListItem", position: index + 1, name, item: SITE + path,
+    })),
+  });
+}
 const asArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
 const specLabel = (k) => k.replace(/^.*· /, "");
 const analystNote = (note) => { const m = String(note || "").split(/Analyst note:\s*/i); return m.length > 1 ? m[1].trim() : null; };
@@ -189,16 +207,17 @@ function dGlyph(kind) {
   return `<svg ${w} viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="${c}"/><line x1="12" y1="12" x2="20" y2="6.5"/></svg>`;
 }
 
-function productPage(bucket, row, news = [], credit = null) {
+function productPage(bucket, row, news = [], credit = null, companyProfile = null) {
   const slug = row.slug;
   const name = row.Name || "Untitled";
-  const company = row.Company || "";
+  const company = companyProfile?.name || row.Company || "";
   const country = asArray(row.Country).join(", ");
   const url = `${SITE}/${bucket}/${slug}/`;
   const desc = clip(row.Summary) || `${name}${company ? " by " + company : ""} — ${BUCKET_KICKER[bucket]} on the xSonomy catalogue.`;
   const imgRel = row.Image ? "/" + row.Image : null;
   const imgAbs = imgRel ? SITE + imgRel : null;
-  const title = `${name}${company ? " — " + company : ""} · xSonomy`;
+  const title = `${name}${company ? " — " + company : ""} | ${BUCKET_KICKER[bucket]} · xSonomy`;
+  const companyPath = companyProfile?.slug ? `/companies/${encodeURIComponent(companyProfile.slug)}/` : null;
   const kicker = `${BUCKET_KICKER[bucket]}${row.Subtype ? " · " + row.Subtype : ""}`;
   const why = analystNote(row["Source URLs"]);
 
@@ -209,10 +228,10 @@ function productPage(bucket, row, news = [], credit = null) {
   const specRows = specPairs.map(([l, v]) => `<tr><th>${esc(l)}</th><td>${esc(v)}</td></tr>`).join("");
 
   const jsonld = {
-    "@context": "https://schema.org", "@type": "Product", "name": name,
-    ...(company ? { "brand": { "@type": "Organization", "name": company } } : {}),
+    "@type": "Product", "@id": url + "#product", name,
+    ...(company ? { "brand": { "@type": "Organization", "name": company, ...(companyPath ? { "@id": SITE + companyPath + "#organization" } : {}) } } : {}),
     ...(imgAbs ? { "image": [imgAbs] } : {}),
-    "description": desc, "category": BUCKET_KICKER[bucket], "url": url,
+    "description": row.Summary || desc, "category": BUCKET_KICKER[bucket], "url": url,
     "additionalProperty": specPairs.map(([l, v]) => ({ "@type": "PropertyValue", "name": l, "value": String(v) })),
   };
 
@@ -227,13 +246,14 @@ function productPage(bucket, row, news = [], credit = null) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter+Tight:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>${PAGE_CSS}</style>
-<script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+${structuredData(jsonld)}
+${breadcrumbs([[CATEGORIES[bucket].label, `/${bucket}/`], [name, `/${bucket}/${slug}/`]])}
 ${GA_TAG}</head><body>
-<header class="hd"><div class="w"><a class="brand" href="/">xSonomy</a><a class="back" href="/">← Catalogue</a></div></header>
+<header class="hd"><div class="w"><a class="brand" href="/">xSonomy</a><a class="back" href="/${bucket}/">← ${esc(CATEGORIES[bucket].label)}</a></div></header>
 <div class="wrap">
 <div class="kicker">${esc(kicker)}</div>
 <h1>${esc(name)}</h1>
-<div class="sub">${esc([company, country].filter(Boolean).join(" · "))}</div>
+<div class="sub">${[companyPath ? `<a href="${companyPath}">${esc(company)}</a>` : esc(company), esc(country)].filter(Boolean).join(" · ")}</div>
 ${row.Summary ? `<p class="lead">${esc(row.Summary)}</p>` : ""}
 ${why ? `<div class="why"><b>Why it matters</b>${esc(why)}</div>` : ""}
 <table><tbody>${specRows}</tbody></table>
@@ -946,6 +966,7 @@ const paras = (s) => String(s || "").split(/\n{2,}|\r\n\r\n/).map((p) => p.trim(
   .map((p) => `<p>${esc(p)}</p>`).join("");
 
 function companyPage(c, prods) {
+  const [registryName, registryPath] = isResearchOrg(c) ? ["Research & academia", "/research/"] : ["Companies", "/companies/"];
   const url = `${SITE}/companies/${c.slug}/`;
   const tcol = TYPE_COLOR[c.company_type] || "#9aa6ad";
   const { flag, region } = countryMeta(c.hq_country);
@@ -1001,7 +1022,7 @@ function companyPage(c, prods) {
     .map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>`).join(" · ");
 
   const jsonld = {
-    "@context": "https://schema.org", "@type": "Organization", "name": c.name, "url": url,
+    "@type": "Organization", "@id": url + "#organization", "name": c.name, "url": url,
     ...(c.website ? { "sameAs": [c.website, c.linkedin_url, c.wikipedia_url].filter(Boolean) } : {}),
     ...(c.description ? { "description": clip(c.description, 300) } : {}),
     ...(c.founded_year ? { "foundingDate": String(c.founded_year) } : {}),
@@ -1019,9 +1040,10 @@ function companyPage(c, prods) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter+Tight:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>${PAGE_CSS}${CO_PAGE_EXTRA_CSS}</style>
-<script type="application/ld+json">${JSON.stringify(jsonld)}</script>
+${structuredData(jsonld)}
+${breadcrumbs([[registryName, registryPath], [c.name, `/companies/${c.slug}/`]])}
 ${GA_TAG}</head><body>
-<header class="hd"><div class="w"><a class="brand" href="/">xSonomy</a><a class="back" href="/companies/">← Companies</a></div></header>
+<header class="hd"><div class="w"><a class="brand" href="/">xSonomy</a><a class="back" href="${registryPath}">← ${esc(registryName)}</a></div></header>
 <div class="wrap">
 <div class="kicker">// Company${c.company_type ? " · " + esc(TYPE_LABEL[c.company_type] || c.company_type) : ""}</div>
 <div class="co-head">
@@ -1075,6 +1097,7 @@ function registryShell({ path, label, kicker, h1, desc, ogDesc, lead = "", dataS
 <title>${esc(label)} · xSonomy</title>
 <meta name="description" content="${desc}">
 <link rel="canonical" href="${SITE}${path}">
+${collectionData(path, h1, desc.replace(/&amp;/g, "&"))}
 <meta property="og:type" content="website"><meta property="og:site_name" content="xSonomy">
 <meta property="og:title" content="${esc(label)} · xSonomy"><meta property="og:url" content="${SITE}${path}">
 ${ogDesc ? `<meta property="og:description" content="${ogDesc}">\n` : ""}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1248,20 +1271,24 @@ async function main() {
   }
   await writeFile(join(OUT, "data", "meta.json"), JSON.stringify(meta, null, 2));
 
+  const companies = await fetchCompanies();
+  const companyById = new Map(companies.map((c) => [c.id, c]));
+  const lightProducts = await fetchCompanyProducts();
+  const companyByProductUrl = new Map(lightProducts.map((p) => [pageUrlByProduct.get(p.id), companyById.get(p.company_id)]));
+
   const urls = [];
   for (const [bucket, rows] of Object.entries(buckets)) {
     for (const row of rows) {
       const dir = join(OUT, bucket, row.slug);
       await mkdir(dir, { recursive: true });
-      await writeFile(join(dir, "index.html"), productPage(bucket, row, newsBySlug.get(row.slug) || [], creditBySlug.get(row.slug) || null));
-      urls.push(`${SITE}/${bucket}/${row.slug}/`);
+      const path = `/${bucket}/${row.slug}/`;
+      const page = productPage(bucket, row, newsBySlug.get(row.slug), creditBySlug.get(row.slug), companyByProductUrl.get(path));
+      await writeFile(join(dir, "index.html"), page);
+      urls.push(SITE + path);
     }
   }
 
   // Companies catalogue — client-filtered registry + per-company detail pages
-  const companies = await fetchCompanies();
-  const lightProducts = await fetchCompanyProducts();
-
   // pageUrlByProduct was filled while the pages were generated, above.
   const prodsByCompany = new Map();
   for (const p of lightProducts) {
@@ -1331,10 +1358,24 @@ async function main() {
   const fx = await refreshLandscapeFx(JSON.parse(await readFile(join(SRC, "data", "landscape-fx.json"), "utf8")), { offline: process.env.LANDSCAPE_FX_OFFLINE === "1" });
   await writeFile(join(OUT, "data", "landscape-fx.json"), JSON.stringify(fx));
   console.log(`  Investment FX: ECB ${fx.date} (${fx.refreshStatus}) -> EUR`);
-  for (const section of ["landscape", "landscape/events", "landscape/insights", "landscape/feedback"]) {
+  const landscapeCountries = new Set(landscape.companies.map((c) => c.country)).size;
+  const landscapeStats = {
+    landscape: { total: landscape.companies.length, countriesTotal: landscapeCountries },
+    "landscape/events": {
+      evTotal: events.events.length,
+      evCountries: new Set(events.events.map((event) => event.country)).size,
+      evTbaTotal: events.watchlist.length,
+    },
+    "landscape/insights": { inCompanies: landscape.companies.length, inCountries: landscapeCountries },
+    "landscape/feedback": {},
+  };
+  for (const [section, stats] of Object.entries(landscapeStats)) {
     const landscapePath = join(OUT, section, "index.html");
-    await writeFile(landscapePath, (await readFile(landscapePath, "utf8"))
-      .replace("<!--LANDSCAPE_ANALYTICS-->", GA_TAG));
+    let html = (await readFile(landscapePath, "utf8")).replace("<!--LANDSCAPE_ANALYTICS-->", GA_TAG);
+    for (const [id, count] of Object.entries(stats)) {
+      html = html.replace(`id="${id}">—`, `id="${id}">${num(count)}`);
+    }
+    await writeFile(landscapePath, html);
   }
   console.log(`  Landscape: ${landscape.companies.length} included, published companies -> /landscape/`);
   urls.push(`${SITE}/landscape/`);
@@ -1442,6 +1483,7 @@ async function main() {
       .replace('content="https://xsonomy.com/"', `content="${url}"`)
       .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(copy.desc(num(total)))}"`)
       .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(copy.desc(num(total)))}"`)
+      .replace("<!--PAGE_SCHEMA-->", collectionData(`/${key}/`, copy.h1, copy.desc(num(total))))
       .replace("<!--SECTION_INTRO-->",
         `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>/</span> ${esc(CATEGORIES[key].label)}</nav>` +
         `<h1>${esc(copy.h1)}</h1><p class="lede">${esc(copy.lede)}</p>`)
@@ -1467,6 +1509,10 @@ async function main() {
   await writeFile(indexPath, rawShell
     .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(HOME_DESC)}"`)
     .replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(HOME_DESC)}"`)
+    .replace("<!--PAGE_SCHEMA-->", structuredData({
+      "@type": "WebSite", "@id": SITE + "/#website", name: "xSonomy",
+      url: SITE + "/", description: HOME_DESC, inLanguage: "en",
+    }))
     .replace("<!--SECTION_INTRO-->", homeIntro())
     .replace("<!--STATIC_INDEX-->", homeIndex(buckets, suppliers.length, cuasRegistry.length, researchOrgs.length)));
 
@@ -1500,9 +1546,9 @@ async function main() {
   console.log(`  Redirects: ${stubs} stub page${stubs === 1 ? "" : "s"}`);
 
   const sectionUrls = Object.keys(CATEGORIES).map((k) => `${SITE}/${k}/`);
-  const today = new Date().toISOString().slice(0, 10);
+  // Build dates do not describe when individual pages last changed.
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    [`${SITE}/`, ...sectionUrls, `${SITE}/cuas-systems/`, `${SITE}/companies/`, ...coPageUrls, ...listUrls, ...urls].map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") + `\n</urlset>\n`;
+    [...new Set([`${SITE}/`, ...sectionUrls, `${SITE}/cuas-systems/`, `${SITE}/companies/`, ...coPageUrls, ...listUrls, ...urls])].map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n") + `\n</urlset>\n`;
   await writeFile(join(OUT, "sitemap.xml"), sitemap);
   await writeFile(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   await writeFile(join(OUT, "CNAME"), "xsonomy.com\n");

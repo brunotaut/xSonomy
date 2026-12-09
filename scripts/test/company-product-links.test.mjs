@@ -88,6 +88,13 @@ test('a company page links to its own product when two live products share a nam
     for (const [owner, link] of [['alpha', alpha], ['beta', beta], ['gamma', gamma], ['delta', delta]]) {
       const page = await readFile(join(root, 'public', link, 'index.html'), 'utf8');
       assert.match(page, new RegExp(`by ${owner}`), `${link} should be ${owner}'s product page`);
+      assert.ok(page.includes(`<a href="/companies/${owner}/">${owner}</a>`));
+      const schema = [...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json));
+      assert.equal(schema.find((item) => item['@type'] === 'Product').brand['@id'],
+        `https://xsonomy.com/companies/${owner}/#organization`);
+      assert.equal(schema.find((item) => item['@type'] === 'BreadcrumbList').itemListElement.at(-1).item,
+        `https://xsonomy.com${link}`);
     }
 
     // the landscape JSON is built from the same lookup and must agree
