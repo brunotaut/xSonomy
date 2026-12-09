@@ -1,6 +1,5 @@
 // xSonomy catalogue — client-side search / filter / render over generated JSON.
-// UAV "loadout" cards + sensor info-blocks, compare tray, and (for Sensors) four
-// subcategory sub-tabs in the sidebar, each with its own filters.
+// Product cards and category-specific filters over the published catalogue.
 // Cards link to static per-product pages. Row keys come from the Supabase `specs` JSONB
 // plus the taxonomy fields the generator attaches.
 
@@ -39,13 +38,6 @@ const UAV_CFG = {
   // those products, so the boxes read as "what is on the page". These two start unticked.
   statusField: "Status",
   statusOffByDefault: ["Cancelled", "Discontinued"],
-  compare: [
-    ["Subcategory", "Subcategory"], ["UAV · Role", "Role"], ["Country", "Country"],
-    ["UAV · Range (km)", "Range", "num", " km"], ["UAV · Endurance (min)", "Endurance", "num", " min"],
-    ["UAV · Max payload (kg)", "Max payload", "num", " kg"], ["UAV · Max speed (km/h)", "Max speed", "num", " km/h"],
-    ["UAV · MTOW (kg)", "MTOW", "num", " kg"], ["UAV · Propulsion", "Propulsion"],
-    ["UAV · Combat-proven", "Combat-proven"], ["Confidence", "Confidence"],
-  ],
 };
 
 // Sensor subcategory tabs (shown in the sidebar). Each is its own page with its own
@@ -54,15 +46,15 @@ const UAV_CFG = {
 // Sensor subcategory tabs — each its own page with shared + category-specific filters,
 // wired to the spec field names. Empty fields auto-hide until populated.
 const SHARED_SEL = ["Use class", "Sensor · Active/Passive", "Sensor · All-weather / day-night", "Sensor · Mounting", "Sensor · Output data", "Sensor · Price band", "Country", "Subtype"];
-const RADAR_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","Radar · Type","Radar · Band","Radar · Coverage","Radar · Scan type","Radar · Micro-Doppler","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Price band","Country"], ranges:["Radar · Detection range (km)","Sensor · Detection range (km)"], compare:[["Use class","Class"],["Country","Country"],["Radar · Band","Band"],["Radar · Detection range (km)","Detection range","num"," km"],["Radar · Coverage","Coverage"],["Radar · Scan type","Scan type"],["Sensor · Active/Passive","Active/Passive"],["Sensor · Price band","Price band"],["Confidence","Confidence"]] };
+const RADAR_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","Radar · Type","Radar · Band","Radar · Coverage","Radar · Scan type","Radar · Micro-Doppler","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Price band","Country"], ranges:["Radar · Detection range (km)","Sensor · Detection range (km)"] };
 const RADAR_CARDS = [["Radar · Detection range (km)","Detection range"," km"],["Radar · Band","Band"],["Radar · Coverage","Coverage"],["Radar · Scan type","Scan type"]];
-const EOIR_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","EO/IR · Spectral band","EO/IR · Cooled/uncooled","EO/IR · Stabilisation","EO/IR · AI classification / TWS","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Price band","Country"], ranges:["Sensor · Detection range (km)"], compare:[["Use class","Class"],["Country","Country"],["EO/IR · Spectral band","Spectral band"],["EO/IR · DRI ranges","DRI ranges"],["EO/IR · Cooled/uncooled","Cooled/uncooled"],["EO/IR · Resolution (px)","Resolution"],["Sensor · Price band","Price band"],["Confidence","Confidence"]] };
+const EOIR_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","EO/IR · Spectral band","EO/IR · Cooled/uncooled","EO/IR · Stabilisation","EO/IR · AI classification / TWS","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Price band","Country"], ranges:["Sensor · Detection range (km)"] };
 const EOIR_CARDS = [["EO/IR · DRI ranges","DRI ranges"],["EO/IR · Spectral band","Spectral band"],["EO/IR · Resolution (px)","Resolution"],["EO/IR · FoV / focal length","FoV / focal length"]];
-const ACOUSTIC_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","Acoustic · Type","Acoustic · Coverage","Acoustic · Localisation mode","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Price band","Country"], ranges:["Acoustic · Detection range (km)","Sensor · Detection range (km)"], compare:[["Use class","Class"],["Country","Country"],["Acoustic · Type","Type"],["Acoustic · Detection range (km)","Detection range","num"," km"],["Acoustic · Coverage","Coverage"],["Acoustic · Localisation mode","Localisation"],["Sensor · Price band","Price band"],["Confidence","Confidence"]] };
+const ACOUSTIC_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","Acoustic · Type","Acoustic · Coverage","Acoustic · Localisation mode","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Price band","Country"], ranges:["Acoustic · Detection range (km)","Sensor · Detection range (km)"] };
 const ACOUSTIC_CARDS = [["Acoustic · Detection range (km)","Detection range"," km"],["Acoustic · Type","Type"],["Acoustic · Coverage","Coverage"],["Acoustic · DoA accuracy","DoA accuracy"]];
-const RF_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","RF · Detection mode","RF · Blind to RF-silent / autonomous","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Output data","Sensor · Price band","Country"], ranges:["RF · Simultaneous tracks","Sensor · Detection range (km)"], compare:[["Use class","Class"],["Country","Country"],["RF · Frequency coverage","Frequency coverage"],["RF · Detection mode","Detection mode"],["RF · Simultaneous tracks","Simultaneous tracks","num"],["RF · Sensitivity (dBm)","Sensitivity"],["Sensor · Price band","Price band"],["Confidence","Confidence"]] };
+const RF_CFG = { search:["Name","Company","Summary","Subtype"], selects:["Use class","RF · Detection mode","RF · Blind to RF-silent / autonomous","Sensor · Active/Passive","Sensor · All-weather / day-night","Sensor · Mounting","Sensor · Output data","Sensor · Price band","Country"], ranges:["RF · Simultaneous tracks","Sensor · Detection range (km)"] };
 const RF_CARDS = [["RF · Frequency coverage","Frequency coverage"],["RF · Detection mode","Detection mode"],["RF · Protocol/signal library","Protocol / library"],["Sensor · Detection range (km)","Detection range"," km"]];
-const GEN_CFG = { search:["Name","Company","Summary","Subtype"], selects:SHARED_SEL, ranges:["Sensor · Detection range (km)"], compare:[["Use class","Class"],["Country","Country"],["Sensor · Detection range (km)","Detection range","num"," km"],["EO/IR · Spectral band","Spectral band"],["EO/IR · Resolution (px)","Resolution"],["Sensor · Active/Passive","Active/Passive"],["Sensor · Price band","Price band"],["Confidence","Confidence"]] };
+const GEN_CFG = { search:["Name","Company","Summary","Subtype"], selects:SHARED_SEL, ranges:["Sensor · Detection range (km)"] };
 const GEN_CARDS = [["EO/IR · Spectral band","Spectral band"],["EO/IR · Resolution (px)","Resolution"],["Sensor · Detection range (km)","Detection range"," km"]];
 
 // Top level = Active vs Passive (sensing principle). Subtabs = modality (Subcategory).
@@ -116,19 +108,16 @@ const CUAS_CFG = {
   search: LEAN_SEARCH,
   selects: ["Country", "Category", "Subcategory"],
   ranges: [],
-  compare: [["Category", "Type"], ["Country", "Country"], ["Subcategory", "Subcategory"], ["Confidence", "Confidence"]],
 };
 const SOFTWARE_CFG = {
   search: LEAN_SEARCH,
   selects: ["Country", "Subcategory"],
   ranges: [],
-  compare: [["Country", "Country"], ["Subcategory", "Subcategory"], ["Confidence", "Confidence"]],
 };
 const OTHER_CFG = {
   search: LEAN_SEARCH,
   selects: ["Country", "Subcategory"],
   ranges: [],
-  compare: [["Country", "Country"], ["Subcategory", "Subcategory"], ["Confidence", "Confidence"]],
 };
 const CFG_BY_CAT = { cuas: CUAS_CFG, software: SOFTWARE_CFG, other: OTHER_CFG };
 
@@ -143,7 +132,8 @@ const els = {
   meta: document.getElementById("meta"),
 };
 
-const state = { cat: null, subKey: null, rows: [], allSensors: [], cfg: null, cardFields: null, filters: null, max: {}, compare: [] };
+let sectionRequest = 0;
+const state = { cat: null, subKey: null, rows: [], allSensors: [], cfg: null, cardFields: null, filters: null };
 
 // ---------- helpers ----------
 const asArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
@@ -156,8 +146,6 @@ const softBreak = (s) => String(s == null ? "" : s).replace(/([\/\u00b7])/g, "$1
 const num = (v) => (typeof v === "number" ? v : null);
 const up = (s) => String(s || "").toUpperCase();
 const first = (v) => asArray(v)[0];
-const whyText = (row) => { const m = String(row["Source URLs"] || "").split(/Analyst note:\s*/i); return m.length > 1 ? m[1].trim() : null; };
-const rowBySlug = (slug) => state.rows.find((r) => r.slug === slug);
 
 const ISO2 = { "United States":"US","United Kingdom":"GB","Germany":"DE","France":"FR","Israel":"IL","Ukraine":"UA","Poland":"PL","Netherlands":"NL","Sweden":"SE","Italy":"IT","Australia":"AU","Norway":"NO","Czechia":"CZ","Czech Republic":"CZ","China":"CN","Turkey":"TR","Türkiye":"TR","Iran":"IR","Russia":"RU","India":"IN","Japan":"JP","South Korea":"KR","Spain":"ES","Switzerland":"CH","Canada":"CA","Finland":"FI","Estonia":"EE","Latvia":"LV","Lithuania":"LT","Austria":"AT","Belgium":"BE","Denmark":"DK","Portugal":"PT","Greece":"GR","Romania":"RO","Bulgaria":"BG","Slovakia":"SK","Slovenia":"SI","Croatia":"HR","Serbia":"RS","United Arab Emirates":"AE","Saudi Arabia":"SA","South Africa":"ZA","Brazil":"BR","Taiwan":"TW","Singapore":"SG","New Zealand":"NZ","Ireland":"IE" };
 function geoBadge(country) {
@@ -204,192 +192,160 @@ function sensorGlyph(kind) {
   if (kind === "eo") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.4"><path d="M2 12 Q12 4 22 12 Q12 20 2 12 Z"/><circle cx="12" cy="12" r="3"/></svg>`;
   return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="${c}"/><line x1="12" y1="12" x2="20" y2="6.5"/></svg>`;
 }
-const CMP_ICON = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="5" height="10"/><rect x="9" y="5" width="5" height="8"/></svg>`;
 
-// ---------- cards ----------
-function statRow(lbl, v, max, unit) {
-  const na = v == null;
-  const pct = na || !max ? 0 : Math.max(2, Math.min(100, (v / max) * 100));
-  return `<div class="stat-row"><span class="lbl">${lbl}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="val ${na ? "na" : ""}">${na ? "—" : v + unit}</span></div>`;
-}
-function cmpBtn(slug) {
-  const on = state.compare.includes(slug) ? " on" : "";
-  return `<button class="cmp-btn${on}" data-slug="${esc(slug)}" title="Add to compare" aria-label="Add to compare">${CMP_ICON}</button>`;
-}
-// Count of news articles that mention this product, from the same feed as uav360.xyz.
-// Hidden at zero rather than shown as "0 mentions" — 383 UAVs have none, and the empty
-// line on every one of them would be noise.
-function mentionsBadge(n) {
-  const count = Number(n) || 0;
-  if (count < 1) return "";
-  return `<span class="mentions" title="Mentioned in ${count} news article${count === 1 ? "" : "s"} — see the product page">`
-    + `${count} mention${count === 1 ? "" : "s"}</span>`;
-}
-function pctBadge(pct) {
-  const tone = pct >= 75 ? "hi" : pct >= 40 ? "mid" : "low";
-  return `<span class="data-pct ${tone}" title="${pct}% of the ${PCT_TOTAL} fields we track for a UAV are filled in for this product">`
-    + `<span class="data-bar"><i style="width:${pct}%"></i></span>${pct}%</span>`;
-}
-function uavCard(row) {
-  const frame = first(row["UAV · Frame type"]);
-  const prod = first(row["UAV · Production status"]);
-  const isProd = /produc/i.test(prod || "");
+function card(row) {
+  const href = `/${state.cat}/${encodeURIComponent(row.slug)}/`;
+  const name = row.Name || "Untitled";
+  const company = first(row.Company);
+  const companySlug = row.CompanySlug;
+  const country = first(row.Country);
+  const category = first(row.Subcategory) || first(row.Subtype);
+  const status = first(row.Status) || first(row["UAV · Production status"]);
+  let photo;
+  try { if (row.Image) photo = new URL(row.Image, location.origin + "/"); } catch {}
+  const fallback = artwork(row);
+  const image = photo?.origin === location.origin
+    ? `<img class="product-photo" src="${esc(photo.href)}" alt="" loading="lazy">` : "";
+  const pct = state.cat === "uav" ? completeness(row) : null;
+  const fields = state.cat === "uav" ? [
+    ["Range", "UAV · Range (km)", "km"],
+    ["Endurance", "UAV · Endurance (min)", "min"],
+    ["Payload", "UAV · Max payload (kg)", "kg"],
+    ["Max speed", "UAV · Max speed (km/h)", "km/h"],
+    ["Take-off weight", "UAV · MTOW (kg)", "kg"]
+  ] : state.cat === "sensors" ? [
+    ["Sensor class","Use class",""],
+    ["Price band","Sensor · Price band",""],
+    ...(state.cardFields || []).map(([field,label,unit]) => [label,field,unit])
+  ] : [
+    ["Type","Subtype",""],
+    ["Price band","Price",""]
+  ];
+  const facts = fields.flatMap(([label,field,unit]) => {
+    const value = first(row[field]);
+    if (value == null || String(value).trim() === "") return [];
+    return `<div><dt>${esc(label)}</dt><dd>${esc(value)}${unit ? " " + esc(unit) : ""}</dd></div>`;
+  }).slice(0,6);
+  const propulsion = state.cat === "uav" && first(row["UAV · Propulsion"]);
   const role = first(row["UAV · Role"]);
-  const mtow = num(row["UAV · MTOW (kg)"]);
-  const prop = first(row["UAV · Propulsion"]);
-  const href = `/uav/${esc(row.slug)}/`;
-  return `<div class="card" data-href="${href}">
-    <div class="card-art">
-      ${row.Image ? `<img class="card-photo" src="/${esc(row.Image)}" alt="${esc(row.Name)}" loading="lazy"/>` : schematicSVG(frameKind(frame))}
-      ${prod ? `<span class="status-flag ${isProd ? "PROD" : "OTHER"}">${esc(isProd ? "IN PROD" : up(prod))}</span>` : ""}
-      <span class="art-tag">${esc(up(frameKind(frame)))}</span>
-    </div>
-    <div class="card-body">
-      <div class="card-geo">${geoBadge(row.Country)}<span class="card-meta">${pctBadge(completeness(row))}${mentionsBadge(row.Mentions)}</span></div>
-      <a class="card-name" href="${href}">${esc(row.Name || "Untitled")}</a>
-      <div class="card-mfr">${esc(first(row.Company) || "")}</div>
-      <div class="card-tags">${first(row.Subcategory) ? `<span class="tag">${esc(first(row.Subcategory))}</span>` : ""}${role ? `<span class="tag role">${esc(role)}</span>` : ""}${frame ? `<span class="tag">${esc(frame)}</span>` : ""}</div>
-      <div class="stat-bars">
-        ${statRow("RANGE", num(row["UAV · Range (km)"]), state.max.range, "km")}
-        ${statRow("ENDUR", num(row["UAV · Endurance (min)"]), state.max.endurance, "m")}
-        ${statRow("PAYLD", num(row["UAV · Max payload (kg)"]), state.max.payload, "kg")}
-        ${statRow("SPEED", num(row["UAV · Max speed (km/h)"]), state.max.speed, "k")}
+  const frame = first(row["UAV · Frame type"]);
+  const badges = [
+    category ? `<span class="tag-${categoryTone(category, frame)}">${esc(category)}</span>` : "",
+    role && role !== category ? `<span class="tag-role">${esc(role)}</span>` : ""
+  ].join("");
+  const element = document.createElement("article");
+  element.className = "product";
+  element.innerHTML = `
+    <div class="product-cover">
+      <div class="product-art" aria-hidden="true">${fallback}</div>${image}
+      <div class="product-index">
+        ${country ? `<span class="product-country">${countryFlag(country)}${esc(country)}</span>` : ""}
+        ${status ? `<span class="product-status">${esc(status)}</span>` : ""}
       </div>
     </div>
-    <div class="card-footer"><div><div class="price">${mtow != null ? mtow + "kg" : "—"}</div><div class="lt">MTOW · ${esc(prop ? up(prop) : "—")}</div></div>${cmpBtn(row.slug)}</div>
-  </div>`;
+    <div class="product-body">
+      <a class="product-name" href="${href}">${esc(name)}</a>
+      ${companySlug
+        ? `<a class="product-maker maker-link" href="/companies/${encodeURIComponent(companySlug)}/">${esc(company)}</a>`
+        : company ? `<div class="product-maker">${esc(company)}</div>` : ""}
+      ${badges ? `<div class="product-tags">${badges}</div>` : ""}
+      ${facts.length || propulsion ? `<dl class="product-facts">${facts.join("")}${propulsionMarkup(propulsion)}</dl>` : ""}
+      ${row.Summary ? `<p class="product-summary">${esc(row.Summary)}</p>` : ""}
+    </div>
+    ${pct === null ? "" : `<div class="product-foot">
+      <details class="explain"><summary>${pct}% data coverage</summary>
+        <span>${pct}% of ${PCT_TOTAL} tracked UAV fields are filled in.</span></details>
+    </div>`}`;
+  element.querySelector("img")?.addEventListener("error", event => event.target.remove());
+  return element;
 }
-function sensorBlock(row, i) {
-  const why = whyText(row);
-  const kind = sensorKind(row);
-  const subtitle = [first(row.Subtype), first(row["Form factor"])].filter(Boolean).join(" · ");
-  const href = `/${state.cat}/${esc(row.slug)}/`;
-  // Card shows: Sensor class, Price band, + first 4 category fields (that exist).
-  const cls = first(row["Use class"]) || first(row.Subcategory) || "—";
-  const priceBand = first(row["Sensor · Price band"]) || row.Price || "";
-  const specs = [
-    `<div><div class="lbl">Class</div><div class="val">${esc(cls)}</div></div>`,
-    `<div><div class="lbl">Price band</div><div class="val ${priceBand ? "price" : "na"}">${esc(priceBand || "—")}</div></div>`,
-  ];
-  let added = 0;
-  for (const [field, label, unit] of (state.cardFields || [])) {
-    const v = row[field];
-    if (v == null || v === "") continue;
-    const val = unit ? v + unit : asArray(v).join(", ");
-    specs.push(`<div><div class="lbl">${esc(label)}</div><div class="val">${esc(val)}</div></div>`);
-    if (++added >= 4) break;
-  }
-  return `<div class="sblock" data-href="${href}">
-    <div class="sblock-top"><div class="sblock-num">${esc(first(row.Company) || "")}</div>${geoBadge(row.Country)}</div>
-    <div class="sblock-title"><div class="sblock-ic">${sensorGlyph(kind)}</div><div><a class="sblock-name" href="${href}">${esc(softBreak(row.Name) || "Untitled")}</a><div class="sblock-sub">${esc(softBreak(subtitle))}</div></div></div>
-    ${row.Image ? `<img class="sblock-photo" src="/${esc(row.Image)}" alt="${esc(row.Name)}" loading="lazy"/>` : ""}
-    <p class="sblock-summary clamp">${esc(row.Summary || "")}</p>
-    ${why ? `<div class="why"><h6>WHY IT MATTERS</h6><p>${esc(why)}</p></div>` : ""}
-    <div class="sblock-specs">${specs.join("")}</div>
-    <div class="sblock-foot">${cmpBtn(row.slug)}</div>
-  </div>`;
+function categoryTone(category, frame) {
+  const sectionTones = {sensors:"sensor",cuas:"cuas",software:"software"};
+  if (state.cat !== "uav") return sectionTones[state.cat] || "default";
+  const type = [category,frame].filter(Boolean).join(" ");
+  if (/vtol|tilt.?rotor|tilt.?wing|tail.?sitter|lift.and.cruise/i.test(type)) return "vtol";
+  if (/multi.?rotor|quad|hexa|octo|helicopter|rotary|single.?rotor/i.test(type)) return "rotor";
+  if (/fixed.?wing|flying.?wing/i.test(type)) return "fixed";
+  return "default";
 }
-// Card for the sparse sections. Shows only what these rows actually have — company,
-// country, summary when present, and the news count — instead of a spec grid of dashes.
-function leanCard(row) {
-  const href = `/${state.cat}/${esc(row.slug)}/`;
-  const kind = [first(row.Category), first(row.Subcategory)].filter(Boolean).join(" · ");
-  const summary = String(row.Summary || "").trim();
-  return `<div class="sblock lean" data-href="${href}">
-    <div class="sblock-top"><div class="sblock-num">${esc(first(row.Company) || "")}</div>${geoBadge(row.Country)}</div>
-    <div class="sblock-title"><div><a class="sblock-name" href="${href}">${esc(softBreak(row.Name) || "Untitled")}</a>
-      ${kind ? `<div class="sblock-sub">${esc(softBreak(kind))}</div>` : ""}</div></div>
-    ${row.Image ? `<img class="sblock-photo" src="/${esc(row.Image)}" alt="${esc(row.Name)}" loading="lazy"/>` : ""}
-    ${summary ? `<p class="sblock-summary clamp">${esc(summary)}</p>` : `<p class="sblock-summary na">No description yet.</p>`}
-    <div class="sblock-foot">${mentionsBadge(row.Mentions)}${cmpBtn(row.slug)}</div>
-  </div>`;
+function propulsionMarkup(value) {
+  if (!value) return "";
+  const full = String(value).trim();
+  if (!full) return "";
+  const short = full.split(/\s*[(,;]/, 1)[0].trim();
+  const display = full.length <= 42 ? esc(full) : `<details class="propulsion-details">
+    <summary aria-label="Show full propulsion specification">${esc(short.length < full.length ? short : full)}</summary>
+    <span>${esc(full)}</span>
+  </details>`;
+  return `<div class="product-propulsion"><dt>Propulsion</dt><dd>${display}</dd></div>`;
 }
-function card(row, i) {
-  const wrap = document.createElement("div");
-  wrap.style.display = "contents";
-  wrap.innerHTML = state.cat === "uav" ? uavCard(row)
-    : CFG_BY_CAT[state.cat] ? leanCard(row)
-    : sensorBlock(row, i);
-  return wrap.firstElementChild;
+function countryFlag(country) {
+  const iso = country === "USA" ? "US" : ISO2[country];
+  if (!iso) return "";
+  const flag = String.fromCodePoint(...Array.from(iso, letter => 0x1f1e6 + letter.charCodeAt(0) - 65));
+  return `<span aria-hidden="true">${flag}</span>`;
 }
-
-// ---------- compare ----------
-let tray, modal;
-function buildCompareUI() {
-  tray = document.createElement("div"); tray.className = "cmp-tray"; tray.hidden = true; document.body.appendChild(tray);
-  modal = document.createElement("div"); modal.className = "cmp-modal-bg"; modal.hidden = true;
-  modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
-  document.body.appendChild(modal);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.hidden = true; });
-}
-function toggleCompare(slug) {
-  const i = state.compare.indexOf(slug);
-  if (i >= 0) state.compare.splice(i, 1);
-  else { if (state.compare.length >= 3) state.compare.shift(); state.compare.push(slug); }
-  els.grid.querySelectorAll(".cmp-btn").forEach((b) => b.classList.toggle("on", state.compare.includes(b.dataset.slug)));
-  renderTray();
-}
-function renderTray() {
-  if (!state.compare.length) { tray.hidden = true; tray.innerHTML = ""; return; }
-  const slots = [0, 1, 2].map((i) => state.compare[i] ? rowBySlug(state.compare[i]) : null);
-  tray.hidden = false;
-  tray.innerHTML = `
-    <div class="cmp-h">${CMP_ICON} COMPARE <span>[${state.compare.length}/3]</span></div>
-    <div class="cmp-slots">${slots.map((r, i) => r
-      ? `<div class="cmp-slot filled"><span class="num">0${i+1}</span><span class="nm">${esc(r.Name || "")}</span><button class="cmp-x" data-slug="${esc(r.slug)}" aria-label="Remove">×</button></div>`
-      : `<div class="cmp-slot">// EMPTY</div>`).join("")}</div>
-    <div class="cmp-cta"><button class="btn" id="cmp-clear">CLEAR</button><button class="btn primary" id="cmp-run"${state.compare.length < 2 ? " disabled" : ""}>RUN COMPARE</button></div>`;
-  tray.querySelector("#cmp-clear").onclick = () => { state.compare = []; els.grid.querySelectorAll(".cmp-btn.on").forEach((b) => b.classList.remove("on")); renderTray(); };
-  tray.querySelector("#cmp-run").onclick = openCompare;
-  tray.querySelectorAll(".cmp-x").forEach((x) => x.onclick = () => toggleCompare(x.dataset.slug));
-}
-function openCompare() {
-  const rows = state.compare.map(rowBySlug).filter(Boolean);
-  if (rows.length < 2) return;
-  const fields = state.cfg.compare;
-  const best = {};
-  fields.forEach(([f, , type]) => { if (type === "num") { const vals = rows.map((r) => num(r[f])).filter((v) => v != null); best[f] = vals.length ? Math.max(...vals) : null; } });
-  const body = fields.map(([f, label, type, unit]) => {
-    const tds = rows.map((r) => {
-      const v = r[f]; const na = v == null || v === "";
-      const isBest = type === "num" && !na && best[f] != null && num(v) === best[f] && rows.length > 1;
-      const disp = na ? "—" : (type === "num" ? v + (unit || "") : asArray(v).join(", "));
-      return `<td class="${na ? "na" : ""} ${isBest ? "best" : ""}">${esc(disp)}</td>`;
-    }).join("");
-    return `<tr><th>${esc(label)}</th>${tds}</tr>`;
-  }).join("");
-  modal.innerHTML = `<div class="cmp-modal"><button class="cmp-close" aria-label="Close">×</button>
-    <h2>// COMPARE · ${rows.length} ${state.cat === "uav" ? "UNITS" : "SENSORS"}</h2>
-    <table class="cmp-table"><thead><tr><th>SPEC</th>${rows.map((r) => `<th>${esc(r.Name || "")}<span>${esc(first(r.Company) || "")}</span></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
-  modal.querySelector(".cmp-close").onclick = () => { modal.hidden = true; };
-  modal.hidden = false;
+function artwork(row) {
+  const frame = first(row["UAV · Frame type"]);
+  if (state.cat === "uav" && frame) return schematicSVG(frameKind(frame));
+  if (state.cat === "sensors") return sensorGlyph(sensorKind(row));
+  const letters = {uav:"UAV",cuas:"C-UAS",software:"SW",other:"HW"};
+  return `<span class="art-letter">${letters[state.cat] || ""}</span>`;
 }
 
 // ---------- boot / tabs / filters / render ----------
 async function boot() {
-  buildCompareUI();
   const meta = await fetch("/data/meta.json").then((r) => r.json());
   state.meta = meta;
   if (els.meta) els.meta.textContent = `Updated ${new Date(meta.generatedAt).toLocaleDateString()}`;
+  const productsMenu = document.getElementById("products-menu");
+  const menus = [...document.querySelectorAll(".nav-dropdown")];
+  const closeMenus = (except = null) => {
+    menus.forEach(menu => { if (menu !== except) menu.open = false; });
+  };
+  menus.forEach(menu => menu.addEventListener("toggle", () => {
+    if (menu.open) closeMenus(menu);
+  }));
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".nav-dropdown")) closeMenus();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const openMenu = menus.find(menu => menu.open);
+    if (!openMenu) return;
+    closeMenus();
+    openMenu.querySelector("summary").focus();
+  });
+  document.querySelector(".site-header .brand").addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.pathname !== "/") history.pushState(null, "", "/");
+    applySection("uav").catch(showLoadError);
+    window.scrollTo(0, 0);
+  });
   Object.keys(meta.categories).forEach((key) => {
     const c = meta.categories[key];
     const a = document.createElement("a");      // real link → its own URL (/uav/, /sensors/)
-    a.className = "tab"; a.href = "/" + key + "/"; a.dataset.key = key;
-    a.innerHTML = `${c.label}<span class="n">${c.count}</span>`;
-    a.addEventListener("click", (e) => { e.preventDefault(); go(key); });
+    a.href = "/" + key + "/"; a.dataset.key = key;
+    a.innerHTML = `${c.label}<span class="n">${new Intl.NumberFormat("en-GB").format(c.count)}</span>`;
+    a.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      productsMenu.open = false;
+      productsMenu.querySelector("summary").focus();
+      go(key);
+      window.scrollTo(0, 0);
+    });
     els.tabs.appendChild(a);
   });
-  els.grid.addEventListener("click", (e) => {
-    const c = e.target.closest(".cmp-btn");
-    if (c) { e.preventDefault(); toggleCompare(c.dataset.slug); return; }
-    if (e.target.closest("a")) return;
-    const cardEl = e.target.closest("[data-href]");
-    if (cardEl) window.location.href = cardEl.dataset.href;
+  els.search.addEventListener("input", () => {
+    if (!state.filters) return;
+    state.filters.search = els.search.value.toLowerCase().trim();
+    render();
   });
-  els.search.addEventListener("input", () => { state.filters.search = els.search.value.toLowerCase().trim(); render(); });
   els.reset.addEventListener("click", resetFilters);
-  window.addEventListener("popstate", () => applySection(sectionFromPath()));
-  applySection(sectionFromPath());
+  window.addEventListener("popstate", () => applySection(sectionFromPath()).catch(showLoadError));
+  await applySection(sectionFromPath());
 }
 // Which top-level section (UAVs / Sensors / future chapters) the URL points to.
 function sectionFromPath() {
@@ -398,19 +354,33 @@ function sectionFromPath() {
   return (key && state.meta.categories[key]) ? key : Object.keys(state.meta.categories)[0];
 }
 function go(key) {
-  if (key === state.cat) return;
+  if (location.pathname === "/" + key + "/" && key === state.cat) return;
   history.pushState(null, "", "/" + key + "/");   // update the URL without a reload
-  applySection(key);
+  applySection(key).catch(showLoadError);
 }
 function applySection(key) {
   if (!state.meta.categories[key]) key = Object.keys(state.meta.categories)[0];
-  [...els.tabs.children].forEach((a) => a.classList.toggle("active", a.dataset.key === key));
-  selectCat(key, state.meta.categories[key].file);
+  [...els.tabs.children].forEach(link => {
+    if (link.dataset.key === key) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  const label = state.meta.categories[key].label;
+  els.search.setAttribute("aria-label", `Search ${label}`);
+  document.querySelector(".results").setAttribute("aria-label", `${label} catalogue results`);
+  const heading = document.querySelector(".results h1");
+  if (heading) heading.textContent = location.pathname === "/" ? "Global UAV and counter-UAS catalogue" : `${label} catalogue`;
+  const intro = document.querySelector(".results .lede");
+  if (intro) intro.hidden = true;
+  return selectCat(key, state.meta.categories[key].file);
 }
 async function selectCat(key, file) {
+  const request = ++sectionRequest;
+  const response = await fetch("/" + file);
+  if (request !== sectionRequest) return;
+  if (!response.ok) throw new Error(`Catalogue request failed (${response.status}).`);
+  const data = await response.json();
+  if (request !== sectionRequest) return;
   state.cat = key;
-  state.compare = []; renderTray();
-  const data = await fetch("/" + file).then((r) => r.json());
   if (key === "sensors") {
     state.allSensors = data;
     state.subKey = "radar";
@@ -421,12 +391,6 @@ async function selectCat(key, file) {
     state.cfg = CFG_BY_CAT[key] || UAV_CFG;
     state.cardFields = null;
     state.rows = data;
-    state.max = {
-      range: Math.max(1, ...data.map((r) => num(r["UAV · Range (km)"]) || 0)),
-      endurance: Math.max(1, ...data.map((r) => num(r["UAV · Endurance (min)"]) || 0)),
-      payload: Math.max(1, ...data.map((r) => num(r["UAV · Max payload (kg)"]) || 0)),
-      speed: Math.max(1, ...data.map((r) => num(r["UAV · Max speed (km/h)"]) || 0)),
-    };
     resetFilters();
   }
 }
@@ -457,7 +421,6 @@ function selectSub(key) {
   state.cfg = t.cfg;
   state.cardFields = t.cardFields;
   state.rows = state.allSensors.filter(t.match);
-  state.compare = []; renderTray();
   buildSubtabs();
   resetFilters();
 }
@@ -570,23 +533,40 @@ function matches(row) {
   }
   return true;
 }
+const PAGE_SIZE = 36;
+let matchesOnPage = [];
+let shown = 0;
+const more = document.getElementById("more");
+const resultsCount = document.getElementById("results-count");
+const number = new Intl.NumberFormat("en-GB");
+function appendResults() {
+  const next = matchesOnPage.slice(shown, shown + PAGE_SIZE);
+  els.grid.append(...next.map(card));
+  shown += next.length;
+  resultsCount.textContent = `${number.format(shown)} of ${number.format(matchesOnPage.length)} results`;
+  more.hidden = shown >= matchesOnPage.length;
+}
+more.addEventListener("click", () => {
+  const firstNew = shown;
+  appendResults();
+  els.grid.children[firstNew]?.querySelector(".product-name").focus({preventScroll:true});
+});
 function render() {
-  // UAVs lead with the best-documented products; name is the tie-break so equal scores
-  // stay in a stable, predictable order. Sensors keep plain alphabetical — the
-  // completeness checklist is UAV-specific and would score them all at zero.
   const byName = (a, b) => String(a.Name || "").localeCompare(String(b.Name || ""));
-  const list = state.rows.filter(matches).sort(
+  matchesOnPage = state.rows.filter(matches).sort(
     state.cat === "uav" ? (a, b) => completeness(b) - completeness(a) || byName(a, b) : byName);
   els.grid.className = "grid " + state.cat;
-  els.grid.innerHTML = "";
-  els.empty.hidden = list.length > 0;
-  list.forEach((row, i) => els.grid.appendChild(card(row, i)));
+  els.grid.replaceChildren();
+  els.empty.textContent = "No products match these filters.";
+  els.empty.hidden = matchesOnPage.length > 0;
+  shown = 0;
+  appendResults();
 }
 
 // A failed fetch used to replace the whole document, taking the heading, the navigation
 // and the static list of records with it. Keep the page and report the failure next to
 // the filters instead — the static first page in #grid stays readable and linkable.
-boot().catch((e) => {
+function showLoadError(e) {
   console.error(e);
   const box = document.getElementById("empty");
   if (box) {
@@ -594,5 +574,31 @@ boot().catch((e) => {
     box.textContent = "The live filters could not load (" + e.message + "). " +
       "The listing below still works, and reloading usually fixes it.";
   }
-  document.getElementById("filters")?.setAttribute("hidden", "");
+}
+
+const mobile = matchMedia("(max-width: 760px)");
+const controls = document.getElementById("filter-controls");
+const sidebar = document.getElementById("filter-sidebar");
+const drawer = document.getElementById("filter-drawer");
+const drawerBody = document.getElementById("drawer-body");
+const openFilters = document.getElementById("open-filters");
+function placeFilters() {
+  if (drawer.open) drawer.close();
+  (mobile.matches ? drawerBody : sidebar).appendChild(controls);
+}
+placeFilters();
+mobile.addEventListener("change", placeFilters);
+openFilters.addEventListener("click", () => {
+  if (!mobile.matches || drawer.open) return;
+  drawer.showModal();
+  openFilters.setAttribute("aria-expanded", "true");
 });
+drawer.addEventListener("close", () => openFilters.setAttribute("aria-expanded", "false"));
+document.getElementById("close-filters").onclick = () => drawer.close();
+document.getElementById("show-results").onclick = () => {
+  drawer.close();
+  resultsCount.focus({preventScroll:true});
+  resultsCount.scrollIntoView({block:"nearest"});
+};
+
+boot().catch(showLoadError);

@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/styles.css" />
+<link rel="stylesheet" href="/assets/catalogue.css" />
 <!-- Google tag (gtag.js) with Consent Mode v2 -->
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -43,35 +44,49 @@
 <script defer src="/assets/consent.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <div class="brand">xSonomy</div>
-      <nav id="tabs" class="tabs" aria-label="Categories"></nav>
-      <a class="news-link" href="/landscape/">Landscape</a>
-      <a class="news-link" href="/cuas-systems/">C-UAS Vendors</a>
-      <a class="news-link" href="/companies/">Companies</a>
-      <a class="news-link" href="/research/">Research</a>
-      <a class="news-link" href="http://uav360.xyz/" target="_blank" rel="noopener">News</a>
-    </div>
-  </header>
-
-  <main class="wrap layout">
-    <aside class="filters" id="filters" aria-label="Filters">
-      <!-- Search sits above everything, including the sensor sub-tabs. It applies to the
-           whole section, so having it below the sub-tabs read as if it only searched
-           within the selected sensor type. -->
-      <div class="search-box">
-        <input id="search" type="search" placeholder="Search name, company, summary…" autocomplete="off" />
+<header class="site-header"><div class="wrap">
+<a class="brand" href="/">xSonomy</a>
+<nav class="catalogue-nav" aria-label="Main navigation">
+  <div class="nav-group">
+    <details class="nav-dropdown" id="products-menu">
+      <summary>Products</summary>
+      <div class="nav-popover" id="tabs"></div>
+    </details>
+    <details class="nav-dropdown" id="companies-menu">
+      <summary>Companies</summary>
+      <div class="nav-popover">
+        <a href="/companies/">All companies</a>
+        <a href="/cuas-systems/">Counter-UAS vendors</a>
+        <a href="/research/">Research &amp; academia</a>
       </div>
-      <div id="subtabs" class="subtabs"></div>
-      <div id="facets"></div>
-      <button id="reset" class="reset" type="button">Reset filters</button>
-    </aside>
+    </details>
+  </div>
+  <div class="nav-group nav-secondary">
+    <a href="/landscape/">European Landscape</a>
+    <a href="https://uav360.xyz/">News</a>
+  </div>
+</nav></div></header>
 
+<main class="wrap layout">
+<div class="catalogue-tools">
+  <div class="search-box"><input id="search" type="search" aria-label="Search the selected category" placeholder="Search name, company or description" autocomplete="off"></div>
+  <button id="open-filters" type="button" aria-haspopup="dialog" aria-controls="filter-drawer" aria-expanded="false"><span class="filter-icon" aria-hidden="true"></span>Filters</button>
+</div>
+<aside class="filters" id="filter-sidebar" aria-labelledby="desktop-filter-heading">
+  <h2 id="desktop-filter-heading">Filters</h2>
+  <div id="filter-controls"><div id="subtabs" class="subtabs"></div><div id="facets"></div><button id="reset" class="reset" type="button">Reset filters</button></div>
+</aside>
+<dialog id="filter-drawer" aria-labelledby="filter-drawer-heading">
+  <div class="drawer-header"><h2 id="filter-drawer-heading">Filters</h2><button id="close-filters" type="button" aria-label="Close filters" autofocus>×</button></div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-footer"><button id="show-results" class="btn primary" type="button">Show results</button></div>
+</dialog>
     <section class="results">
       <!--SECTION_INTRO-->
+      <div class="results-bar"><span id="results-count" tabindex="-1" role="status"></span></div>
       <div id="grid" class="grid"><!--STATIC_INDEX--></div>
       <p id="empty" class="empty" hidden>No products match these filters.</p>
+      <button id="more" type="button" class="btn" hidden>Show more results</button>
     </section>
   </main>
 

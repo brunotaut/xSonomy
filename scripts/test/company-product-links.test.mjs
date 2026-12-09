@@ -96,6 +96,9 @@ test('a company page links to its own product when two live products share a nam
 
     // the link must lead to that owner's own product, not merely to a distinct page
     for (const [owner, link] of [['alpha', alpha], ['beta', beta], ['gamma', gamma], ['delta', delta]]) {
+      const [, bucket, slug] = link.split('/');
+      const rows = JSON.parse(await readFile(join(root, 'public/data', `${bucket}.json`), 'utf8'));
+      assert.equal(rows.find((row) => row.slug === slug)?.CompanySlug, owner);
       const page = await readFile(join(root, 'public', link, 'index.html'), 'utf8');
       if (owner === 'alpha') {
         assert.match(page, /Manufacturer: alpha/);

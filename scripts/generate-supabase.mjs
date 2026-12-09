@@ -1319,18 +1319,24 @@ async function main() {
     }
   }
 
-  const meta = { generatedAt: new Date().toISOString(), categories: {} };
-  for (const [key, cfg] of Object.entries(CATEGORIES)) {
-    await writeFile(join(OUT, "data", cfg.file), JSON.stringify(buckets[key]));
-    meta.categories[key] = { label: cfg.label, file: `data/${cfg.file}`, count: buckets[key].length };
-    console.log(`  ${cfg.label}: ${buckets[key].length} rows`);
-  }
-  await writeFile(join(OUT, "data", "meta.json"), JSON.stringify(meta, null, 2));
-
   const companies = await fetchCompanies();
   const companyById = new Map(companies.map((c) => [c.id, c]));
   const lightProducts = await fetchCompanyProducts();
   const companyByProductUrl = new Map(lightProducts.map((p) => [pageUrlByProduct.get(p.id), companyById.get(p.company_id)]));
+
+  const meta = { generatedAt: new Date().toISOString(), categories: {} };
+  for (const [key, cfg] of Object.entries(CATEGORIES)) {
+    // Add the exact profile slug to the catalogue feed without adding a field to
+    // the product detail specs. This uses the same ownership lookup as those pages.
+    const catalogueRows = buckets[key].map((row) => {
+      const company = companyByProductUrl.get(`/${key}/${row.slug}/`);
+      return company?.slug ? { ...row, CompanySlug: company.slug } : row;
+    });
+    await writeFile(join(OUT, "data", cfg.file), JSON.stringify(catalogueRows));
+    meta.categories[key] = { label: cfg.label, file: `data/${cfg.file}`, count: buckets[key].length };
+    console.log(`  ${cfg.label}: ${buckets[key].length} rows`);
+  }
+  await writeFile(join(OUT, "data", "meta.json"), JSON.stringify(meta, null, 2));
 
   const urls = [];
   for (const [bucket, rows] of Object.entries(buckets)) {
