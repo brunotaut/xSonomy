@@ -95,7 +95,7 @@ function publicUrl(value) {
   return null;
 }
 
-function sourceSection(values) {
+function sourceSection(values, sectionAttributes = 'class="record-sources"') {
   const sources = new Map();
   for (const value of values) {
     const url = publicUrl(value.trim());
@@ -104,7 +104,7 @@ function sourceSection(values) {
   if (!sources.size) return "";
   const links = [...sources].map(([url, host]) =>
     `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)}</a></li>`);
-  return `<section class="record-sources"><h2>Sources</h2><ul>${links.join("")}</ul></section>`;
+  return `<section ${sectionAttributes}><h2>Sources</h2><ul>${links.join("")}</ul></section>`;
 }
 
 const slugSeen = new Map();   // section -> set of slugs already used
@@ -194,39 +194,79 @@ th{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:upp
 
 `;
 
-function dFrameKind(frame) {
-  const f = String(frame || "").toLowerCase();
-  if (f.includes("vtol") || f.includes("tiltrotor") || f.includes("tailsitter") || f.includes("hybrid")) return "vtol";
-  if (f.includes("quad")) return "quad";
-  if (f.includes("hexa") || f.includes("octo") || f.includes("multirotor") || f.includes("helicopter") || f.includes("rotor")) return "hex";
-  return "fixed";
+const PRODUCT_SPEC_GROUPS = [
+  ["Flight performance", new Set(["Range (km)", "Endurance (min)", "Max payload (kg)", "Max speed (km/h)", "Cruise speed (km/h)", "Service ceiling (m)"])],
+  ["Airframe & propulsion", new Set(["Subcategory", "Frame type", "Length (m)", "Wingspan (m)", "MTOW (kg)", "Propulsion", "Launch method", "Recovery method"])],
+  ["Systems & configuration", new Set(["Datalink", "Autonomy level", "Standard sensors", "Notable partners", "Form factor", "Mounting", "Platform", "Integration"])],
+  ["Programme & service", new Set(["Year introduced", "Production status", "Price", "Price band", "Export status", "Combat-proven", "Notable engagements", "Conflicts deployed in"])],
+];
+const UAV_KEY_SPECS = [
+  ["Endurance (min)", "Endurance", "min"], ["Max payload (kg)", "Max payload", "kg"],
+  ["Max speed (km/h)", "Max speed", "km/h"], ["Wingspan (m)", "Wingspan", "m"],
+  ["MTOW (kg)", "Take-off weight", "kg"], ["Service ceiling (m)", "Service ceiling", "m"],
+];
+const SENSOR_KEY_SPECS = [
+  ["Detection range (km)", "Detection range", "km"], ["Coverage", "Coverage", ""],
+  ["Frequency coverage", "Frequency coverage", ""], ["Spectral band", "Spectral band", ""],
+  ["Simultaneous tracks", "Simultaneous tracks", ""], ["Form factor", "Form factor", ""],
+];
+
+function productSpecList(pairs) {
+  return `<dl class="spec-list">${pairs.map(([label, value]) =>
+    `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
 }
-function dSchematic(kind) {
-  const s = 'stroke="currentColor" stroke-width="1.5" fill="none"';
-  const grid = `<g opacity=".5">${[1,2,3,4,5,6,7].map(i=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="280" stroke="rgba(255,255,255,.05)"/>`).join("")}</g>`;
-  const cross = `<g stroke="rgba(255,255,255,.18)" fill="none"><circle cx="200" cy="140" r="108" stroke-dasharray="2 4"/><line x1="50" y1="140" x2="350" y2="140"/></g>`;
-  let body;
-  if (kind === "quad") body = `<g ${s}><line x1="130" y1="80" x2="270" y2="200"/><line x1="270" y1="80" x2="130" y2="200"/><rect x="182" y="122" width="36" height="36" rx="3"/>${[[130,80],[270,80],[130,200],[270,200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="22"/>`).join("")}</g>`;
-  else if (kind === "hex") { const p=Array.from({length:6},(_,i)=>{const a=(i*60-90)*Math.PI/180;return [200+Math.cos(a)*88,140+Math.sin(a)*88];}); body=`<g ${s}>${p.map(([x,y])=>`<line x1="200" y1="140" x2="${x}" y2="${y}"/><circle cx="${x}" cy="${y}" r="17"/>`).join("")}</g>`; }
-  else if (kind === "vtol") body = `<g ${s}><ellipse cx="200" cy="145" rx="80" ry="13"/><path d="M170 133 L100 92 L82 94 L165 138 Z"/><path d="M230 133 L300 92 L318 94 L235 138 Z"/><path d="M170 157 L100 198 L82 196 L165 152 Z"/><path d="M230 157 L300 198 L318 196 L235 152 Z"/>${[[100,92],[300,92],[100,198],[300,198]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15"/>`).join("")}</g>`;
-  else body = `<g ${s}><path d="M90 140 L285 140 L312 145 L285 150 L90 150 Q72 145 90 140 Z"/><path d="M170 122 L232 62 L260 62 L220 126 Z"/><path d="M170 168 L232 228 L260 228 L220 164 Z"/><path d="M285 145 L322 116 L332 118 L298 148 Z"/><path d="M285 145 L322 174 L332 172 L298 142 Z"/></g>`;
-  return `<svg class="art-svg" viewBox="0 0 400 280" width="100%" height="100%">${grid}${cross}${body}</svg>`;
+
+function productSpecificationSections(bucket, entries) {
+  const associated = new Set(["Country", "Operators", "Variants"]);
+  const classificationFields = new Set(["Subtype", "Class", "Classification", "Role", "Mission", "Confidence"]);
+  const classification = [];
+  const groups = new Map();
+  const seen = new Set();
+  const keySpecs = new Map();
+  for (const [key, value] of entries) {
+    const label = specLabel(key);
+    if (associated.has(label)) continue;
+    const taxonomy = key.startsWith("Taxonomy · ") || classificationFields.has(label);
+    const identity = `${taxonomy}|${label}|${value}`;
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    if (taxonomy) {
+      classification.push([label, value]);
+      continue;
+    }
+    if (!keySpecs.has(label)) keySpecs.set(label, value);
+    if (label === "Subcategory" && (bucket === "uav" || bucket === "sensors") &&
+        entries.some(([field, detail]) => specLabel(field) === "Frame type" && detail === value)) continue;
+    const group = PRODUCT_SPEC_GROUPS.find(([, labels]) => labels.has(label))?.[0] ||
+      (bucket === "sensors" ? "Sensor specifications" : "Additional specifications");
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push([label, value]);
+  }
+  const order = [...PRODUCT_SPEC_GROUPS.map(([name]) => name), "Sensor specifications", "Additional specifications"];
+  const blocks = order.filter((name) => groups.has(name)).map((name) =>
+    `<article class="product-panel"><h3>${esc(name)}</h3>${productSpecList(groups.get(name))}</article>`);
+  const candidates = {
+    uav: UAV_KEY_SPECS,
+    sensors: SENSOR_KEY_SPECS,
+    cuas: [["Form factor", "Form factor", ""], ["Platform", "Platform", ""], ["Coverage", "Coverage", ""]],
+    software: [["Platform", "Platform", ""], ["Integration", "Integration", ""], ["Deployment", "Deployment", ""]],
+    other: [["Form factor", "Form factor", ""], ["Weight (kg)", "Weight", "kg"], ["Power (W)", "Power", "W"]],
+  }[bucket] || [];
+  const highlights = candidates.flatMap(([key, label, unit]) => {
+    const value = keySpecs.get(key);
+    if (!value || value.length > 32) return [];
+    if (unit && !/^\d+(?:\.\d+)?$/.test(value)) return [];
+    const inHours = unit === "min" && Number(value) >= 60 && Number(value) % 60 === 0;
+    return [[label, inHours ? `${Number(value) / 60} h` : [value, unit].filter(Boolean).join(" ")]];
+  }).slice(0, 4);
+  return { blocks, classification, highlights };
 }
-function dSensorKind(row) {
-  const sub = String(row.Subtype || "").toLowerCase(), cat = String(row.Subcategory || "").toLowerCase();
-  if (cat.includes("acoustic") || sub.includes("acoustic")) return "acoustic";
-  if (cat.includes("rf") || sub.includes("rf")) return "rf";
-  if (sub.includes("passive")) return "passive";
-  if (cat.includes("eo") || sub.includes("optical") || sub.includes("eo")) return "eo";
-  return "radar";
-}
-function dGlyph(kind) {
-  const c = "currentColor", w = 'width="120" height="120"';
-  if (kind === "acoustic") return `<svg ${w} viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2"><circle cx="7.5" cy="12" r="2.2" fill="${c}"/><path d="M12 8 Q15 12 12 16"/><path d="M15.5 6 Q20 12 15.5 18"/></svg>`;
-  if (kind === "rf") return `<svg ${w} viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2"><line x1="4" y1="18.5" x2="20" y2="18.5"/><rect x="5.5" y="12" width="2.4" height="6.5" fill="${c}" stroke="none"/><rect x="10" y="8" width="2.4" height="10.5" fill="${c}" stroke="none"/><rect x="14.5" y="10.5" width="2.4" height="8" fill="${c}" stroke="none"/></svg>`;
-  if (kind === "passive") return `<svg ${w} viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2"><line x1="12" y1="20" x2="12" y2="9"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg>`;
-  if (kind === "eo") return `<svg ${w} viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2"><path d="M2 12 Q12 4 22 12 Q12 20 2 12 Z"/><circle cx="12" cy="12" r="3"/></svg>`;
-  return `<svg ${w} viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="${c}"/><line x1="12" y1="12" x2="20" y2="6.5"/></svg>`;
+
+function productListSection(id, title, value) {
+  const list = asArray(value).flatMap((entry) => String(entry).split(id === "operators" ? /[,;]\s*/ : /;\s*/))
+    .map((item) => item.trim()).filter((item) => item && !/^(?:n\/?a|unknown|—|-)$/i.test(item));
+  return list.length ? `<section id="${id}" class="product-panel"><h2>${title}</h2>
+<ul class="product-items">${list.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></section>` : "";
 }
 
 function productPage(bucket, row, news = [], credit = null, companyProfile = null) {
@@ -250,18 +290,38 @@ function productPage(bucket, row, news = [], credit = null, companyProfile = nul
   const kicker = `${BUCKET_KICKER[bucket]}${row.Subtype ? " · " + row.Subtype : ""}`;
   const why = analystNote(row["Source URLs"]);
 
-  const specPairs = Object.entries(row)
-    .filter(([k, v]) => !HIDDEN.has(k) && v != null && v !== "")
-    .map(([k, v]) => [specLabel(k), asArray(v).join(", ")]);
-  if (row.Confidence) specPairs.push(["Confidence", row.Confidence]);
-  const specRows = specPairs.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join("");
+  const entries = Object.entries(row)
+    .filter(([key]) => !HIDDEN.has(key))
+    .map(([key, value]) => [key, asArray(value).map((item) => String(item).trim()).filter(Boolean).join(", ")])
+    .filter(([, value]) => value && !/^(?:n\/?a|unknown|—|-)$/i.test(value));
+  if (row.Confidence) entries.push(["Confidence", String(row.Confidence)]);
+  const { blocks, classification: taxonomy, highlights } = productSpecificationSections(bucket, entries);
+  const specifications = blocks.length || taxonomy.length ? `<section id="specifications" class="product-section">
+<h2>Full specifications</h2>
+${blocks.length ? `<div class="product-grid">${blocks.join("")}</div>` : ""}
+${taxonomy.length ? `<details class="product-panel"><summary>Catalogue classification</summary>${productSpecList(taxonomy)}</details>` : ""}
+</section>` : "";
+  const associatedField = (label) => row[label] ?? row[`UAV · ${label}`] ??
+    entries.find(([key]) => specLabel(key) === label)?.[1];
+  const variants = productListSection("variants", "Variants", associatedField("Variants"));
+  const operators = productListSection("operators", "Operators", associatedField("Operators"));
+  const sources = sourceSection(sourceValues, 'id="sources" class="record-sources product-section"');
+  const coverage = newsSection(news, row.Mentions || news.length);
+  const sections = [[specifications,"specifications","Specifications"], [variants,"variants","Variants"],
+    [operators,"operators","Operators"], [sources,"sources","Sources"], [coverage,"news","News"]];
+  const pageNav = sections.filter(([html]) => html)
+    .map(([, id, label]) => `<a href="#${id}">${label}</a>`).join("");
+  const status = asArray(row["UAV · Production status"] || row.Status).join(", ");
+  const production = status && !/^(?:n\/?a|unknown|—|-)$/i.test(status) ? status : "";
+  const photo = imgRel ? `<figure class="product-photo"><img src="${esc(imgRel)}" alt="${esc(name)}" width="900" fetchpriority="high">${imageCredit(credit)}</figure>` : "";
+  const manufacturer = companyPath ? `<a href="${companyPath}">${esc(company)}</a>` : esc(company);
 
   const jsonld = {
     "@type": "Product", "@id": url + "#product", name,
     ...(company ? { "brand": { "@type": "Organization", "name": company, ...(companyPath ? { "@id": SITE + companyPath + "#organization" } : {}) } } : {}),
     ...(imgAbs ? { "image": [imgAbs] } : {}),
     "description": description, "category": BUCKET_KICKER[bucket], "url": url,
-    "additionalProperty": specPairs.map(([l, v]) => ({ "@type": "PropertyValue", "name": l, "value": String(v) })),
+    "additionalProperty": entries.map(([key, value]) => ({ "@type": "PropertyValue", "name": specLabel(key), "value": value })),
   };
 
   return `<!doctype html><html lang="en"><head>
@@ -274,26 +334,32 @@ function productPage(bucket, row, news = [], credit = null, companyProfile = nul
 <meta name="twitter:card" content="${imgAbs ? "summary_large_image" : "summary"}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter+Tight:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<style>${PAGE_CSS}</style>
+<link rel="stylesheet" href="/assets/product.css">
 ${structuredData(jsonld)}
 ${breadcrumbs([[CATEGORIES[bucket].label, `/${bucket}/`], [name, `/${bucket}/${slug}/`]])}
 ${GA_TAG}</head><body>
-<header class="hd"><div class="w"><a class="brand" href="/">xSonomy</a><a class="back" href="/${bucket}/">← ${esc(CATEGORIES[bucket].label)}</a></div></header>
-<div class="wrap">
-<div class="kicker">${esc(kicker)}</div>
-<h1>${esc(name)}</h1>
-<div class="sub">${[companyPath ? `<a href="${companyPath}">${esc(company)}</a>` : esc(company), esc(country)].filter(Boolean).join(" · ")}</div>
-<p class="lead">${esc(description)}</p>
-${why ? `<div class="why"><b>Why it matters</b>${esc(why)}</div>` : ""}
-${specRows ? `<h2 class="spec-heading">Specifications and classification</h2><table><tbody>${specRows}</tbody></table>` : ""}
-${website ? `<div class="cta"><a class="btn p" href="${esc(website.href)}" target="_blank" rel="noopener noreferrer">Visit manufacturer</a></div>` : ""}
-${sourceSection(sourceValues)}
-${newsSection(news, row.Mentions || news.length)}
-${imgRel
-  ? `<figure class="hero-fig"><img class="hero" src="${imgRel}" alt="${esc(name)}" width="900">${imageCredit(credit)}</figure>`
-  : `<div class="art">${bucket === "uav" ? dSchematic(dFrameKind(row["UAV · Frame type"])) : dGlyph(dSensorKind(row))}</div>`}
-<div class="note"><a href="/about/">About the catalogue data</a> · <a href="/landscape/feedback/">Suggest a correction</a></div>
-</div></body></html>`;
+<header class="product-header"><div class="product-wrap"><a class="product-brand" href="/">xSonomy</a><a href="/${bucket}/">Back to ${esc(CATEGORIES[bucket].label)}</a></div></header>
+<main class="product-wrap">
+<section class="product-overview${photo ? " has-photo" : ""}" aria-labelledby="product-title">
+<div class="product-identity"><p class="product-type">${esc(kicker)}</p><h1 id="product-title">${esc(name)}</h1>
+${manufacturer || country || production ? `<div class="product-byline">${[manufacturer, country ? `<span>${esc(country)}</span>` : "", production ? `<span class="production-status">${esc(production)}</span>` : ""].filter(Boolean).join("")}</div>` : ""}
+</div>
+${photo}
+${summary || why || website ? `<div class="product-intro">
+${summary ? `<p>${esc(summary)}</p>` : ""}
+${why ? `<aside class="product-why"><b>Why it matters</b> ${esc(why)}</aside>` : ""}
+${website ? `<p><a href="${esc(website.href)}" target="_blank" rel="noopener noreferrer">Visit manufacturer</a></p>` : ""}
+</div>` : ""}
+</section>
+${highlights.length ? `<section class="product-highlights" aria-labelledby="key-specifications"><h2 id="key-specifications">Key specifications</h2>${productSpecList(highlights)}</section>` : ""}
+${pageNav ? `<nav class="product-nav" aria-label="On this page">${pageNav}</nav>` : ""}
+${specifications}
+${variants || operators ? `<div class="product-section product-grid associated-products">${variants}${operators}</div>` : ""}
+${sources}
+${coverage}
+</main>
+<footer class="product-wrap product-footer"><a href="/about/">About the catalogue data</a> · <a href="/landscape/feedback/">Suggest a correction</a></footer>
+</body></html>`;
 }
 
 // ---- Supabase data layer ----
@@ -464,21 +530,22 @@ async function fetchNews() {
   return byProduct;
 }
 function newsSection(items, total) {
-  if (!items.length) return "";
-  const cards = items.map((a) => {
-    const when = a.published_at ? String(a.published_at).slice(0, 10) : "";
-    const meta = [a.source, when].filter(Boolean).join(" · ");
-    return `<a class="news-card" href="${esc(a.url)}" target="_blank" rel="noopener nofollow">`
-      + `${meta ? `<span class="news-meta">${esc(meta)}</span>` : ""}`
-      + `<span class="news-title">${esc(a.title)}</span></a>`;
-  }).join("");
-  const more = total > items.length
-    ? `<div class="news-more">Showing the ${items.length} most recent of ${total} mentions.</div>` : "";
-  return `<section class="news-sec">
-<h2 class="sec-h">In the news <span class="sec-n">${total}</span></h2>
-<div class="news-grid">${cards}</div>
-${more}
-<div class="news-src">From <a href="http://uav360.xyz/" target="_blank" rel="noopener">uav360.xyz</a>, the xSonomy news feed. Headlines link to the original publisher.</div>
+  const cards = items.flatMap((item) => {
+    const link = publicUrl(item.url);
+    if (!link || !item.title) return [];
+    const when = item.published_at ? String(item.published_at).slice(0, 10) : "";
+    const meta = [item.source, when].filter(Boolean).join(" · ");
+    return [`<li><a href="${esc(link.href)}" target="_blank" rel="noopener nofollow">
+${meta ? `<small>${esc(meta)}</small>` : ""}<strong>${esc(item.title)}</strong></a></li>`];
+  });
+  if (!cards.length) return "";
+  const additional = cards.slice(3);
+  return `<section id="news" class="product-section">
+<h2>In the news <small>· ${esc(total)} mentions</small></h2>
+<ol class="product-news">${cards.slice(0, 3).join("")}</ol>
+${additional.length ? `<details class="product-panel"><summary>Show ${additional.length} more recent articles</summary><ol class="product-news">${additional.join("")}</ol></details>` : ""}
+${total > cards.length ? `<p><small>Showing the ${cards.length} most recent of ${esc(total)} mentions.</small></p>` : ""}
+<p><small>Coverage from <a href="https://uav360.xyz/" target="_blank" rel="noopener">UAV360</a>.</small></p>
 </section>`;
 }
 

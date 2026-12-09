@@ -35,6 +35,7 @@ test('a company page links to its own product when two live products share a nam
   Object.assign(products[0], {
     summary: "",
     website: "https://manufacturer.example/komodo",
+    specs: { "Platform": "Mobile", "UAV · Variants": ["Mk 1", "Mk 2"], "Operators": ["Germany"] },
     source_urls: [
       "https://source.example/komodo?a=1&b=2",
       "https://source.example/komodo?a=1&b=2",
@@ -102,10 +103,18 @@ test('a company page links to its own product when two live products share a nam
       const page = await readFile(join(root, 'public', link, 'index.html'), 'utf8');
       if (owner === 'alpha') {
         assert.match(page, /Manufacturer: alpha/);
+        assert.match(page, /id="key-specifications"/);
+        for (const section of ["specifications", "variants", "operators", "sources"]) {
+          assert.ok(page.includes(`id="${section}"`));
+          assert.ok(page.includes(`href="#${section}"`));
+        }
+        assert.match(page, /<li>Mk 2<\/li>/);
         assert.equal(page.split('source.example/komodo?a=1&amp;b=2').length, 2);
         assert.doesNotMatch(page, /href="javascript:/);
       } else {
         assert.match(page, new RegExp(`by ${owner}`), `${link} should be ${owner}'s product page`);
+        assert.doesNotMatch(page, /(?:id|href)="(?:#)?(?:key-specifications|specifications|variants|operators|sources|news)"/);
+        assert.doesNotMatch(page, /class="product-photo"/);
       }
       assert.ok(page.includes(`<a href="/companies/${owner}/">${owner}</a>`));
       const schema = [...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
