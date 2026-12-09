@@ -32,6 +32,16 @@ test('a company page links to its own product when two live products share a nam
     product('p3', 'HAWK', 'Counter-UAS', 'gamma'),
     product('p4', 'HAWK', 'Counter-UAS', 'delta'),
   ];
+  Object.assign(products[0], {
+    summary: "",
+    website: "https://manufacturer.example/komodo",
+    source_urls: [
+      "https://source.example/komodo?a=1&b=2",
+      "https://source.example/komodo?a=1&b=2",
+      "javascript:invalid",
+      "Analyst note: Internal classification context",
+    ],
+  });
   const tables = {
     companies, products,
     countries: [{ code: 'DE', name: 'Germany', is_landscape_scope: true }],
@@ -87,7 +97,13 @@ test('a company page links to its own product when two live products share a nam
     // the link must lead to that owner's own product, not merely to a distinct page
     for (const [owner, link] of [['alpha', alpha], ['beta', beta], ['gamma', gamma], ['delta', delta]]) {
       const page = await readFile(join(root, 'public', link, 'index.html'), 'utf8');
-      assert.match(page, new RegExp(`by ${owner}`), `${link} should be ${owner}'s product page`);
+      if (owner === 'alpha') {
+        assert.match(page, /Manufacturer: alpha/);
+        assert.equal(page.split('source.example/komodo?a=1&amp;b=2').length, 2);
+        assert.doesNotMatch(page, /href="javascript:/);
+      } else {
+        assert.match(page, new RegExp(`by ${owner}`), `${link} should be ${owner}'s product page`);
+      }
       assert.ok(page.includes(`<a href="/companies/${owner}/">${owner}</a>`));
       const schema = [...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)]
         .map(([, json]) => JSON.parse(json));
@@ -96,6 +112,11 @@ test('a company page links to its own product when two live products share a nam
       assert.equal(schema.find((item) => item['@type'] === 'BreadcrumbList').itemListElement.at(-1).item,
         `https://xsonomy.com${link}`);
     }
+
+    const about = await readFile(join(root, 'public/about/index.html'), 'utf8');
+    const sitemap = await readFile(join(root, 'public/sitemap.xml'), 'utf8');
+    assert.match(about, /<h1>About the catalogue data<\/h1>/);
+    assert.ok(sitemap.includes('<loc>https://xsonomy.com/about/</loc>'));
 
     // the landscape JSON is built from the same lookup and must agree
     const landscape = JSON.parse(await readFile(join(root, 'public/data/landscape.json'), 'utf8'));

@@ -87,6 +87,26 @@ const asArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
 const specLabel = (k) => k.replace(/^.*· /, "");
 const analystNote = (note) => { const m = String(note || "").split(/Analyst note:\s*/i); return m.length > 1 ? m[1].trim() : null; };
 
+function publicUrl(value) {
+  try {
+    const url = new URL(value);
+    if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) return url;
+  } catch {}
+  return null;
+}
+
+function sourceSection(values) {
+  const sources = new Map();
+  for (const value of values) {
+    const url = publicUrl(value.trim());
+    if (url) sources.set(url.href, url.hostname.replace(/^www\./, ""));
+  }
+  if (!sources.size) return "";
+  const links = [...sources].map(([url, host]) =>
+    `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host)}</a></li>`);
+  return `<section class="record-sources"><h2>Sources</h2><ul>${links.join("")}</ul></section>`;
+}
+
 const slugSeen = new Map();   // section -> set of slugs already used
 const slugify = (name, section = "_") => {
   if (!slugSeen.has(section)) slugSeen.set(section, new Set());
@@ -131,6 +151,8 @@ const PAGE_CSS = `
 :root{--bg:#0a0d10;--panel:#0f1418;--panel2:#141a1f;--line:rgba(255,255,255,.1);--text:#e7ecef;--muted:#8b96a0;--ink3:#44505a;--accent:#5fd0e0;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace;--sans:"Inter Tight",system-ui,sans-serif;--display:"Chakra Petch",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.record-sources li{overflow-wrap:anywhere}
+.record-sources h2,.spec-heading{font-family:var(--display);font-size:20px;margin:24px 0 8px}
 .hd{border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg))}
 .hd .w{max-width:920px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
 .hd .brand{font-family:var(--display);font-size:19px;letter-spacing:.22em;color:var(--text)}
@@ -213,7 +235,14 @@ function productPage(bucket, row, news = [], credit = null, companyProfile = nul
   const company = companyProfile?.name || row.Company || "";
   const country = asArray(row.Country).join(", ");
   const url = `${SITE}/${bucket}/${slug}/`;
-  const desc = clip(row.Summary) || `${name}${company ? " by " + company : ""} — ${BUCKET_KICKER[bucket]} on the xSonomy catalogue.`;
+  const classification = [BUCKET_KICKER[bucket], ...asArray(row.Subcategory)].filter(Boolean).join(" · ");
+  const summary = String(row.Summary || "").trim();
+  const facts = [company && `Manufacturer: ${company}`, country && `Country: ${country}`].filter(Boolean);
+  const description = summary || [`${name} — ${classification}.`, ...facts.map((fact) => fact + ".")].join(" ");
+  const desc = clip(description);
+  const website = publicUrl(row.Website);
+  const sourceValues = String(row["Source URLs"] || "").split(/Analyst note:/i, 1)[0].split(/\r?\n/);
+  if (website) sourceValues.unshift(website.href);
   const imgRel = row.Image ? "/" + row.Image : null;
   const imgAbs = imgRel ? SITE + imgRel : null;
   const title = `${name}${company ? " — " + company : ""} | ${BUCKET_KICKER[bucket]} · xSonomy`;
@@ -225,13 +254,13 @@ function productPage(bucket, row, news = [], credit = null, companyProfile = nul
     .filter(([k, v]) => !HIDDEN.has(k) && v != null && v !== "")
     .map(([k, v]) => [specLabel(k), asArray(v).join(", ")]);
   if (row.Confidence) specPairs.push(["Confidence", row.Confidence]);
-  const specRows = specPairs.map(([l, v]) => `<tr><th>${esc(l)}</th><td>${esc(v)}</td></tr>`).join("");
+  const specRows = specPairs.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join("");
 
   const jsonld = {
     "@type": "Product", "@id": url + "#product", name,
     ...(company ? { "brand": { "@type": "Organization", "name": company, ...(companyPath ? { "@id": SITE + companyPath + "#organization" } : {}) } } : {}),
     ...(imgAbs ? { "image": [imgAbs] } : {}),
-    "description": row.Summary || desc, "category": BUCKET_KICKER[bucket], "url": url,
+    "description": description, "category": BUCKET_KICKER[bucket], "url": url,
     "additionalProperty": specPairs.map(([l, v]) => ({ "@type": "PropertyValue", "name": l, "value": String(v) })),
   };
 
@@ -254,15 +283,16 @@ ${GA_TAG}</head><body>
 <div class="kicker">${esc(kicker)}</div>
 <h1>${esc(name)}</h1>
 <div class="sub">${[companyPath ? `<a href="${companyPath}">${esc(company)}</a>` : esc(company), esc(country)].filter(Boolean).join(" · ")}</div>
-${row.Summary ? `<p class="lead">${esc(row.Summary)}</p>` : ""}
+<p class="lead">${esc(description)}</p>
 ${why ? `<div class="why"><b>Why it matters</b>${esc(why)}</div>` : ""}
-<table><tbody>${specRows}</tbody></table>
-${row.Website ? `<div class="cta"><a class="btn p" href="${esc(row.Website)}" target="_blank" rel="noopener nofollow">Visit manufacturer ↗</a></div>` : ""}
+${specRows ? `<h2 class="spec-heading">Specifications and classification</h2><table><tbody>${specRows}</tbody></table>` : ""}
+${website ? `<div class="cta"><a class="btn p" href="${esc(website.href)}" target="_blank" rel="noopener noreferrer">Visit manufacturer</a></div>` : ""}
+${sourceSection(sourceValues)}
 ${newsSection(news, row.Mentions || news.length)}
 ${imgRel
   ? `<figure class="hero-fig"><img class="hero" src="${imgRel}" alt="${esc(name)}" width="900">${imageCredit(credit)}</figure>`
   : `<div class="art">${bucket === "uav" ? dSchematic(dFrameKind(row["UAV · Frame type"])) : dGlyph(dSensorKind(row))}</div>`}
-<div class="note">Review-stage catalogue data — specs corroborated from manufacturer and secondary sources; not for procurement decisions.${row.Website ? ` Source: <a href="${esc(row.Website)}" target="_blank" rel="noopener nofollow">${esc(String(row.Website).replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : ""}</div>
+<div class="note"><a href="/about/">About the catalogue data</a> · <a href="/landscape/feedback/">Suggest a correction</a></div>
 </div></body></html>`;
 }
 
@@ -811,13 +841,33 @@ const SECTION_COPY = {
 // The homepage used to serve exactly the UAV hub's markup under a second URL. It now
 // introduces the catalogue and routes to each section, so the two pages are not
 // competing copies of one list.
-const HOME_DESC = "Catalogue of uncrewed aircraft, counter-UAS systems, sensors and software — specifications, manufacturers, classification and linked news coverage.";
+const HOME_DESC = "Global catalogue of drones, counter-UAS systems, sensors, software and components. Browse specifications, manufacturers and linked news coverage.";
 
 function homeIntro() {
-  return `<h1>UAV and counter-UAS catalogue</h1>
-<p class="lede">An open reference for uncrewed systems and the equipment built to counter them: specifications,
-manufacturers, classification and the news coverage behind each record. Pick a section below, or search and
-filter from here.</p>`;
+  return `<h1>Global UAV and counter-UAS catalogue</h1>
+<p class="lede">${esc(HOME_DESC)}</p>`;
+}
+
+function aboutPage() {
+  const title = "About the catalogue data | xSonomy";
+  const description = "How xSonomy organises its global UAV and counter-UAS catalogue, links sources and handles corrections.";
+  return `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><meta name="description" content="${description}">
+<link rel="canonical" href="${SITE}/about/">
+<style>${PAGE_CSS}</style>
+${GA_TAG}</head><body>
+<header class="hd"><div class="w"><a class="brand" href="/">xSonomy</a><a class="back" href="/">Catalogue</a></div></header>
+<main class="wrap">
+<h1>About the catalogue data</h1>
+<p class="lead">xSonomy is a global directory of uncrewed aircraft, counter-drone systems, sensors, software, components and the organisations behind them. The <a href="/landscape/">European Landscape</a> is a regional view.</p>
+<h2>Sources and news coverage</h2>
+<p>Records draw on public material, including manufacturer pages and published reporting. Product and organisation pages list source links where available. Linked news coverage provides context on where a product is mentioned. Follow the source links to check individual claims.</p>
+<h2>Classification and missing data</h2>
+<p>Products are grouped by category. Where recorded, classifications and specifications appear alongside their summaries. Confidence labels reflect the catalogue’s assessment of the available evidence. Blank fields indicate that the catalogue has no published value for that field.</p>
+<h2>Corrections</h2>
+<p><a href="/landscape/feedback/">Suggest a correction</a> with the record URL, the field to update and a public source.</p>
+</main></body></html>`;
 }
 
 function homeIndex(buckets, companyCount, cuasVendorCount, researchCount) {
@@ -970,9 +1020,15 @@ function companyPage(c, prods) {
   const url = `${SITE}/companies/${c.slug}/`;
   const tcol = TYPE_COLOR[c.company_type] || "#9aa6ad";
   const { flag, region } = countryMeta(c.hq_country);
-  const title = `${c.name} · xSonomy`;
-  const metaDesc = clip(c.description) ||
-    `${c.name} — company profile in the xSonomy defence-tech registry: type, HQ, financials and products.`;
+  const title = `${c.name} | ${isResearchOrg(c) ? "Research profile" : "Company profile"} · xSonomy`;
+  const profileFacts = [
+    c.company_type && `Organisation type: ${TYPE_LABEL[c.company_type] || c.company_type}.`,
+    c.hq_country && `Headquarters: ${[c.hq_city, c.hq_country].filter(Boolean).join(", ")}.`,
+    c.founded_year && `Founded in ${c.founded_year}.`,
+  ].filter(Boolean);
+  const description = String(c.description || "").trim() ||
+    (profileFacts.length ? `${c.name}. ${profileFacts.join(" ")}` : "");
+  const metaDesc = clip(description) || `${c.name} directory profile on xSonomy.`;
   const hq = [c.hq_city, c.hq_country].filter(Boolean).join(", ");
   const emp = empShort(c.employee_range) || (c.employee_count ? String(c.employee_count) : "");
   const rev = moneyShort(c.revenue_amount, c.revenue_currency);
@@ -1018,13 +1074,12 @@ function companyPage(c, prods) {
     c.twitter_url ? `<a class="btn" href="${esc(c.twitter_url)}" target="_blank" rel="noopener nofollow">X / Twitter ↗</a>` : "",
   ].filter(Boolean).join(" ");
 
-  const sources = asArray(c.source_urls).filter((u) => /^https?:\/\//.test(u)).slice(0, 5)
-    .map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>`).join(" · ");
+  const sources = sourceSection(asArray(c.source_urls).filter((value) => typeof value === "string"));
 
   const jsonld = {
     "@type": "Organization", "@id": url + "#organization", "name": c.name, "url": url,
     ...(c.website ? { "sameAs": [c.website, c.linkedin_url, c.wikipedia_url].filter(Boolean) } : {}),
-    ...(c.description ? { "description": clip(c.description, 300) } : {}),
+    ...(description ? { "description": description } : {}),
     ...(c.founded_year ? { "foundingDate": String(c.founded_year) } : {}),
     ...(hq ? { "address": { "@type": "PostalAddress", ...(c.hq_city ? { "addressLocality": c.hq_city } : {}), ...(c.hq_country ? { "addressCountry": c.hq_country } : {}) } } : {}),
   };
@@ -1054,14 +1109,14 @@ ${GA_TAG}</head><body>
     <div class="sub" style="margin-bottom:0">${esc([hq ? `${flag ? flag + " " : ""}${hq}` : "", region].filter(Boolean).join(" · "))}</div>
   </div>
 </div>
-${c.description ? `<p class="lead" style="margin-top:18px">${esc(c.description)}</p>` : ""}
-<div class="sect">// Facts</div>
-<table><tbody>${factRows}</tbody></table>
-${prodChips ? `<div class="sect">// Products in the catalogue (${prods.length})</div><div class="prods">${prodChips}</div>` : ""}
-${c.overview ? `<div class="sect">// Overview</div><div class="prose">${paras(c.overview)}</div>` : ""}
-${c.history ? `<div class="sect">// History</div><div class="prose">${paras(c.history)}</div>` : ""}
+${description ? `<p class="lead" style="margin-top:18px">${esc(description)}</p>` : ""}
+${factRows ? `<h2 class="sect">Profile facts</h2><table><tbody>${factRows}</tbody></table>` : ""}
+${prodChips ? `<h2 class="sect">Products in the catalogue (${prods.length})</h2><div class="prods">${prodChips}</div>` : ""}
+${c.overview ? `<h2 class="sect">Overview</h2><div class="prose">${paras(c.overview)}</div>` : ""}
+${c.history ? `<h2 class="sect">History</h2><div class="prose">${paras(c.history)}</div>` : ""}
 ${ctas ? `<div class="cta">${ctas}</div>` : ""}
-<div class="note">Review-stage registry data — profile compiled from public sources; not for procurement or investment decisions.${sources ? ` Sources: ${sources}` : ""}</div>
+${sources}
+<div class="note"><a href="/about/">About the catalogue data</a> · <a href="/landscape/feedback/">Suggest a correction</a></div>
 </div></body></html>`;
 }
 
@@ -1216,8 +1271,8 @@ async function main() {
   await cp(SRC, OUT, { recursive: true });
 
   const buckets = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, []]));
-  const newsBySlug = new Map();
-  const creditBySlug = new Map();
+  const newsByPath = new Map();
+  const creditByPath = new Map();
   // product id -> its built page URL, filled here because this is the only place the
   // database id and the generated slug are both in hand; `reshape` does not carry the
   // id into the row. Keyed on id, never on name: two live products may share a name
@@ -1233,7 +1288,8 @@ async function main() {
     const bucket = BUCKET_OF[p.category] || "other";
     const row = reshape(p);
     row.slug = slugify(row.Name || "item", bucket);
-    pageUrlByProduct.set(p.id, `/${bucket}/${row.slug}/`);
+    const path = `/${bucket}/${row.slug}/`;
+    pageUrlByProduct.set(p.id, path);
     sectionByProductSlug.set(row.slug, bucket);
     Object.assign(row, taxonomy.get(p.id) || {});
     // Normalised status is UAV-only and always present, so "N/A" is a real bucket
@@ -1241,14 +1297,14 @@ async function main() {
     // pages show the richer raw `UAV · Production status` instead.
     if (bucket === "uav") row.Status = PRODUCT_STATUS_LABEL[p.status] || normaliseStatus(row["UAV · Production status"]);
     // The count rides along in the JSON for the catalogue cards; the articles themselves
-    // stay out of it (they would add megabytes) and are handed to productPage by slug.
+    // stay out of it (they would add megabytes) and are handed to productPage by URL.
     const items = news.get(p.id) || [];
     if (items.length) {
       row.Mentions = items.length;
-      newsBySlug.set(row.slug, items.slice(0, NEWS_ON_PAGE));
+      newsByPath.set(path, items.slice(0, NEWS_ON_PAGE));
     }
     const pic = bucket === "uav" ? curated[row.Name] : null;
-    if (pic && pic.url) { row.__image_url = pic.url; creditBySlug.set(row.slug, pic); }
+    if (pic && pic.url) { row.__image_url = pic.url; creditByPath.set(path, pic); }
     await attachImage(row);
     buckets[bucket].push(row);
   }
@@ -1282,7 +1338,7 @@ async function main() {
       const dir = join(OUT, bucket, row.slug);
       await mkdir(dir, { recursive: true });
       const path = `/${bucket}/${row.slug}/`;
-      const page = productPage(bucket, row, newsBySlug.get(row.slug), creditBySlug.get(row.slug), companyByProductUrl.get(path));
+      const page = productPage(bucket, row, newsByPath.get(path), creditByPath.get(path), companyByProductUrl.get(path));
       await writeFile(join(dir, "index.html"), page);
       urls.push(SITE + path);
     }
@@ -1544,6 +1600,10 @@ async function main() {
     stubs++;
   }
   console.log(`  Redirects: ${stubs} stub page${stubs === 1 ? "" : "s"}`);
+
+  await mkdir(join(OUT, "about"), { recursive: true });
+  await writeFile(join(OUT, "about", "index.html"), aboutPage());
+  urls.push(`${SITE}/about/`);
 
   const sectionUrls = Object.keys(CATEGORIES).map((k) => `${SITE}/${k}/`);
   // Build dates do not describe when individual pages last changed.
