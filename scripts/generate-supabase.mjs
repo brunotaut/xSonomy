@@ -1,3 +1,4 @@
+import { importDroneIncidents } from "./lib/import-drone-incidents.mjs";
 // xSonomy catalogue generator.
 // Reads Supabase and writes the whole static site: per-category JSON for the
 // client-side grid, an SEO page per product, company pages, sitemap and robots.
@@ -1680,6 +1681,9 @@ async function main() {
   await writeFile(join(OUT, "about", "index.html"), aboutPage());
   urls.push(`${SITE}/about/`);
 
+  if (process.env.GITHUB_ACTIONS === "true") {
+    await importDroneIncidents().catch(error => console.warn("Drone incident refresh failed:", error.message));
+  }
   const [incidents, incidentSources] = await Promise.all([
     sbFetchAll("drone_incidents", {
       select: "slug,event_date,country,city,place,site_type,incident_type,summary,evidence",
