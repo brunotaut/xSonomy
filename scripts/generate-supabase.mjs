@@ -10,6 +10,7 @@
 //   SUPABASE_SERVICE_KEY  service_role key (secret, server-side only)
 // Run:  npm run build:supabase
 
+import { incidentPage } from "./lib/incidents.mjs";
 import { mkdir, rm, cp, writeFile, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join, extname } from "node:path";
@@ -1045,7 +1046,7 @@ function siteNav(active) {
   return `<nav>${items}<a${active === "cuas-systems" ? ' class="on"' : ""} href="/cuas-systems/">C-UAS Vendors</a>` +
     `<a${active === "companies" ? ' class="on"' : ""} href="/companies/">Companies</a>` +
     `<a${active === "research" ? ' class="on"' : ""} href="/research/">Research</a>` +
-    `<a href="http://uav360.xyz/" target="_blank" rel="noopener">News</a></nav>`;
+    `<a href="/drone-incidents/">Drone Incidents</a><a href="http://uav360.xyz/" target="_blank" rel="noopener">News</a></nav>`;
 }
 
 const LIST_CSS = `
@@ -1234,6 +1235,7 @@ ${GA_TAG}</head><body${dataSrc ? ` data-src="${dataSrc}"` : ""}>
   ${tab("/cuas-systems/", "C-UAS Vendors")}
   ${tab("/companies/", "Companies")}
   ${tab("/research/", "Research")}
+  <a href="/drone-incidents/">Drone Incidents</a>
   <a class="news-link" href="http://uav360.xyz/" target="_blank" rel="noopener">News</a>
 </div></header>
 <main class="wrap layout">
@@ -1677,6 +1679,19 @@ async function main() {
   await mkdir(join(OUT, "about"), { recursive: true });
   await writeFile(join(OUT, "about", "index.html"), aboutPage());
   urls.push(`${SITE}/about/`);
+
+  const [incidents, incidentSources] = await Promise.all([
+    sbFetchAll("drone_incidents", {
+      select: "slug,event_date,country,city,place,site_type,incident_type,summary,evidence",
+      published: "eq.true", order: "event_date.desc,slug.asc"
+    }),
+    sbFetchAll("drone_incident_sources", {
+      select: "incident_slug,url,publisher", order: "incident_slug.asc,url.asc"
+    })
+  ]);
+  await mkdir(join(OUT, "drone-incidents"), { recursive: true });
+  await writeFile(join(OUT, "drone-incidents", "index.html"), incidentPage(incidents, incidentSources, esc, GA_TAG));
+  urls.push(`${SITE}/drone-incidents/`);
 
   const sectionUrls = Object.keys(CATEGORIES).map((k) => `${SITE}/${k}/`);
   // Build dates do not describe when individual pages last changed.

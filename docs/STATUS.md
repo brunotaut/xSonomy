@@ -2440,3 +2440,8 @@ Rebuildsourceauditedimport 8ff7cf47da653eaf29ee13d135b8595363b3037f (brunotaut/x
 
 ### Funding publication 2026-11-16 — run125
 Rebuild from source audit commit `712119cf1ae12afcd1b9f568f51919628695dc84` in `brunotaut/xsonomy-news`, report `research-agent/reports/2026-11-16-funding-landscape-one-hundred-twenty-fifth.json`.24approved events/17participations/55event sources;7guarded corrections;1generic relationship;26source identities checked. Production rollback, atomic import, exact preservation and idempotency verified. Keep geography and company publication gates unchanged; financial targets outside567-company European map. Existing read-only Supabase build only; schedules unchanged.
+
+
+## 2026-12-15 — Drone Incidents
+
+The daily build renders /drone-incidents/ from published drone_incidents with linked drone_incident_sources. The private drone_incident_candidates view selects possible reports from the last 30 days for editorial review.
