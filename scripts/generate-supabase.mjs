@@ -1686,7 +1686,7 @@ async function main() {
   }
   const [incidents, incidentSources] = await Promise.all([
     sbFetchAll("drone_incidents", {
-      select: "slug,event_date,country,city,place,site_type,incident_type,summary,evidence",
+      select: "slug,event_date,country,city,place,site_type,incident_type,summary,evidence,impact,drone_type,first_published_on,publication_estimated,updated_at",
       published: "eq.true", order: "event_date.desc,slug.asc"
     }),
     sbFetchAll("drone_incident_sources", {

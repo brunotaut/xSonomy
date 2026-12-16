@@ -32,3 +32,19 @@
   .register input { flex-basis:100% }
   .register select { flex-basis:45% }
 }
+
+.register .facts {
+  display:grid;
+  grid-template-columns: minmax(98px, 23%) minmax(0, 1fr);
+  gap: 6px 12px;
+  padding-top: 12px;
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.register .facts dt, .register .status small { color:var(--ink-2); font-size:13px }
+.register .facts dd { margin:0; font-variant-numeric:tabular-nums }
+.register .sources a { overflow-wrap:anywhere; max-width:100% }
+@media (max-width:760px) {
+  .register .facts { gap:8px; grid-template-columns:100px minmax(0,1fr) }
+}
