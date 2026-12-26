@@ -3,7 +3,7 @@ function incidentOverview(rows, esc) {
   const until = new Date().toISOString().slice(0, 10)
   const end = until < `${year}-12-31` ? until : `${year}-12-31`
   const events = rows.filter(row => row.event_date?.startsWith(`${year}-`) &&
-    row.event_date <= end && row.country?.trim().toLowerCase() !== 'ukraine')
+    row.event_date <= end)
   const total = events.length
   if (!total) return ''
   const percent = count => `${(count * 100 / total).toFixed(1)}%`
@@ -43,7 +43,7 @@ function incidentOverview(rows, esc) {
       ${label(48,59,'xSonomy',29,'display')}
       ${label(850,55,`DRONE INCIDENTS    /    ${name}`,15,'bold',ink,'end')}
       ${rect(48,80,804,1,line)}
-      ${label(48,111,`1 JAN – ${dateLabel.toUpperCase()}     /     EXCLUDING UKRAINE`,15,'bold',muted)}
+      ${label(48,111,`1 JAN – ${dateLabel.toUpperCase()}     /     EXCLUDING UKRAINE AND RUSSIA`,15,'bold',muted)}
       ${label(850,111,`${total} RECORDS`,15,'bold',muted,'end')}
       ${content}
       ${rect(48,1037,804,1,line)}
@@ -196,7 +196,7 @@ function incidentOverview(rows, esc) {
     return panel('SITE TYPE','#EEF3F9','#10284F','#435D7D','#B5C6DD',chart)
   }
 
-  return '<figure class="incident-overview" aria-label="2026 drone reports worldwide excluding Ukraine">' + [geography(),calendar(),incidentTypes(),siteTypes()].join('') + '</figure>'
+  return '<figure class="incident-overview" aria-label="2026 drone reports worldwide excluding Ukraine and Russia">' + [geography(),calendar(),incidentTypes(),siteTypes()].join('') + '</figure>'
 }
 
 export function incidentPage(events,sources,esc,analytics){
@@ -206,7 +206,8 @@ export function incidentPage(events,sources,esc,analytics){
     if (!links.has(incident_slug)) links.set(incident_slug, [])
     links.get(incident_slug).push(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(publisher)} ↗</a>`)
   }
-  const rows = events.filter(event => links.has(event.slug))
+  const excluded = new Set(['russia', 'russian federation', 'ru', 'rus', 'ukraine', 'ua', 'ukr'])
+  const rows = events.filter(event => links.has(event.slug) && !excluded.has(event.country?.trim().toLowerCase()))
   const options = (field, label) => {
     const values = [...new Set(rows.map(row => row[field]))].sort()
     return `<select name="${field}" aria-label="${label}"><option value="">${label}</option>${values.map(value => `<option>${esc(value)}</option>`).join('')}</select>`
