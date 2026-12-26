@@ -69,6 +69,7 @@ export async function importDroneIncidents() {
   for (const { properties: event } of archive.features) {
     const eventDate = event.tiempo?.inicio?.valor?.slice(0, 10);
     const countryCode = event.lugar?.pais;
+    if (countryCode === 'RU' || countryCode === 'UA') continue;
     if (!eventDate || eventDate < cutoff || eventDate > today || !/^[A-Z]{2}$/.test(countryCode ?? '')) continue;
     if (!/^EODI-\d{4}-\d+$/.test(event.id) || !types[event.tipo] || !event.titulo?.en) continue;
     const sources = (event.fuentes ?? []).filter(source => /^https:\/\/[^\s]+$/.test(source.enlace ?? ''))
